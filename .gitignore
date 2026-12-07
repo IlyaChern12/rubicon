@@ -1,0 +1,33 @@
+# Build output
+/bin/
+/dist/
+
+# Test and coverage artifacts
+coverage.out
+coverage.txt
+*.test
+*.prof
+sbom.cdx.json
+
+# Local configuration and secrets
+/rubicon.yaml
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# TLA+ model checker output
+states/
+*.tlc.out
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
