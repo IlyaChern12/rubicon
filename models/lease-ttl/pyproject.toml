@@ -1,0 +1,47 @@
+[project]
+name = "lease-ttl"
+version = "0.1.0"
+description = "Reference model for choosing a distributed lock lease TTL with a bounded premature-expiry probability"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "scipy>=1.18.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "C4", "RUF", "PL", "NPY", "PT"]
+ignore = ["PLR0913", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+# Russian figure and table labels contain Cyrillic letters that look like Latin ones.
+"src/lease_ttl/report.py" = ["RUF001"]
+"tests/test_report.py" = ["RUF001"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not slow' --cov=lease_ttl --cov-report=term-missing:skip-covered --cov-fail-under=80"
+markers = ["slow: long statistical runs for NFR-05 (run with -m slow)"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "scipy-stubs>=1.18.1.1",
+]
