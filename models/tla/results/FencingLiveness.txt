@@ -1,0 +1,31 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 119 and seed 973093237635394356 with 8 workers on 8 cores with 3641MB heap and 64MB offheap memory [pid: 97214] (Mac OS X 27.2.1 aarch64, Oracle Corporation 22 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file Fencing.tla
+Parsing file Naturals.tla
+Parsing file TLC.tla
+Parsing file Sequences.tla
+Parsing file FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Fencing
+Starting... (2026-12-07 23:57:34)
+Implied-temporal checking--satisfiability problem has 2 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 23:57:34.
+Checking 2 branches of temporal properties for the current state space with 122936 total distinct states at (2026-12-07 23:57:37)
+Finished checking temporal properties in 19s at 2026-12-07 23:57:56
+Progress(17) at 2026-12-07 23:57:56: 191,775 states generated (191,775 s/min), 61,470 distinct states found (61,470 ds/min), 16,565 states left on queue.
+Progress(29) at 2026-12-07 23:58:04: 788,689 states generated, 185,423 distinct states found, 0 states left on queue.
+Checking 2 branches of temporal properties for the complete state space with 370846 total distinct states at (2026-12-07 23:58:04)
+Finished checking temporal properties in 02min 55s at 2026-12-08 00:00:59
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 6.1E-9
+  based on the actual fingerprints:  val = 9.1E-10
+788689 states generated, 185423 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 03min 25s at (2026-12-08 00:00:59)

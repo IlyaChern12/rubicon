@@ -1,0 +1,4 @@
+# tla2tools.jar, TLC metadata and output of local runs
+.cache/
+states/
+*_TTrace_*

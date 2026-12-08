@@ -1,0 +1,370 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 109 and seed -8846871322930161699 with 1 worker on 8 cores with 3641MB heap and 64MB offheap memory [pid: 97197] (Mac OS X 27.2.1 aarch64, Oracle Corporation 22 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file Fencing.tla
+Parsing file Naturals.tla
+Parsing file TLC.tla
+Parsing file Sequences.tla
+Parsing file FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Fencing
+Starting... (2026-12-07 23:57:32)
+Computing initial states...
+Computed 2 initial states...
+Finished computing initial states: 4 states generated, with 2 of them distinct at 2026-12-07 23:57:32.
+Error: Invariant NoStaleWrite is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ done = (a :> FALSE @@ b :> FALSE)
+/\ seq = 0
+/\ undo = (k :> none)
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "idle" @@ b :> "idle")
+/\ minGen = 1
+/\ newest = (k :> 0)
+/\ lastCommit = none
+/\ fenceState = (k :> [owner |-> none, ep |-> <<0, 0>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 1
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 0
+/\ genSeq = 1
+/\ rowLock = (k :> none)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ zombie = none
+/\ grant = (a :> 0 @@ b :> 0)
+/\ key = (a :> none @@ b :> none)
+/\ cache = ( g1 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 2: <Acquire line 233, col 5 to line 248, col 72 of module Fencing>
+/\ done = (a :> FALSE @@ b :> FALSE)
+/\ seq = 1
+/\ undo = (k :> none)
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "locked" @@ b :> "idle")
+/\ minGen = 1
+/\ newest = (k :> 0)
+/\ lastCommit = none
+/\ fenceState = (k :> [owner |-> none, ep |-> <<0, 0>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 1
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 0
+/\ genSeq = 1
+/\ rowLock = (k :> none)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> a), ep |-> (k :> <<1, 1>>), ctr |-> (k :> 1)]
+/\ zombie = none
+/\ grant = (a :> 1 @@ b :> 0)
+/\ key = (a :> k @@ b :> none)
+/\ cache = ( g1 :> (a :> (k :> <<1, 1>>) @@ b :> (k :> <<0, 0>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 3: <Release line 252, col 5 to line 262, col 37 of module Fencing>
+/\ done = (a :> FALSE @@ b :> FALSE)
+/\ seq = 1
+/\ undo = (k :> none)
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "idle" @@ b :> "idle")
+/\ minGen = 1
+/\ newest = (k :> 0)
+/\ lastCommit = none
+/\ fenceState = (k :> [owner |-> none, ep |-> <<0, 0>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 1
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 0
+/\ genSeq = 1
+/\ rowLock = (k :> none)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> none), ep |-> (k :> <<1, 1>>), ctr |-> (k :> 1)]
+/\ zombie = none
+/\ grant = (a :> 1 @@ b :> 0)
+/\ key = (a :> none @@ b :> none)
+/\ cache = ( g1 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 4: <Acquire line 233, col 5 to line 248, col 72 of module Fencing>
+/\ done = (a :> FALSE @@ b :> FALSE)
+/\ seq = 2
+/\ undo = (k :> none)
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "locked" @@ b :> "idle")
+/\ minGen = 1
+/\ newest = (k :> 0)
+/\ lastCommit = none
+/\ fenceState = (k :> [owner |-> none, ep |-> <<0, 0>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 1
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 0
+/\ genSeq = 1
+/\ rowLock = (k :> none)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> a), ep |-> (k :> <<1, 2>>), ctr |-> (k :> 2)]
+/\ zombie = none
+/\ grant = (a :> 2 @@ b :> 0)
+/\ key = (a :> k @@ b :> none)
+/\ cache = ( g1 :> (a :> (k :> <<1, 2>>) @@ b :> (k :> <<0, 0>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 5: <Failover line 393, col 5 to line 399, col 46 of module Fencing>
+/\ done = (a :> FALSE @@ b :> FALSE)
+/\ seq = 2
+/\ undo = (k :> none)
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "locked" @@ b :> "idle")
+/\ minGen = 1
+/\ newest = (k :> 0)
+/\ lastCommit = none
+/\ fenceState = (k :> [owner |-> none, ep |-> <<0, 0>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 2
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 1
+/\ genSeq = 1
+/\ rowLock = (k :> none)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ zombie = none
+/\ grant = (a :> 2 @@ b :> 0)
+/\ key = (a :> k @@ b :> none)
+/\ cache = ( g1 :> (a :> (k :> <<1, 2>>) @@ b :> (k :> <<0, 0>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 6: <Acquire line 233, col 5 to line 248, col 72 of module Fencing>
+/\ done = (a :> FALSE @@ b :> FALSE)
+/\ seq = 3
+/\ undo = (k :> none)
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "locked" @@ b :> "locked")
+/\ minGen = 1
+/\ newest = (k :> 0)
+/\ lastCommit = none
+/\ fenceState = (k :> [owner |-> none, ep |-> <<0, 0>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 2
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 1
+/\ genSeq = 1
+/\ rowLock = (k :> none)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> b), ep |-> (k :> <<1, 1>>), ctr |-> (k :> 1)]
+/\ zombie = none
+/\ grant = (a :> 2 @@ b :> 3)
+/\ key = (a :> k @@ b :> k)
+/\ cache = ( g1 :> (a :> (k :> <<1, 2>>) @@ b :> (k :> <<1, 1>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 7: <Enter line 267, col 5 to line 282, col 69 of module Fencing>
+/\ done = (a :> FALSE @@ b :> FALSE)
+/\ seq = 3
+/\ undo = (k :> [newest |-> 0, row |-> [owner |-> none, ep |-> <<0, 0>>]])
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "locked" @@ b :> "txn")
+/\ minGen = 1
+/\ newest = (k :> 3)
+/\ lastCommit = none
+/\ fenceState = (k :> [owner |-> b, ep |-> <<1, 1>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 2
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<1, 1>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 1
+/\ genSeq = 1
+/\ rowLock = (k :> b)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> b), ep |-> (k :> <<1, 1>>), ctr |-> (k :> 1)]
+/\ zombie = none
+/\ grant = (a :> 2 @@ b :> 3)
+/\ key = (a :> k @@ b :> k)
+/\ cache = ( g1 :> (a :> (k :> <<1, 2>>) @@ b :> (k :> <<1, 1>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 8: <Write line 298, col 5 to line 308, col 62 of module Fencing>
+/\ done = (a :> FALSE @@ b :> FALSE)
+/\ seq = 3
+/\ undo = (k :> [newest |-> 0, row |-> [owner |-> none, ep |-> <<0, 0>>]])
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "locked" @@ b :> "wrote")
+/\ minGen = 1
+/\ newest = (k :> 3)
+/\ lastCommit = none
+/\ fenceState = (k :> [owner |-> b, ep |-> <<1, 1>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 2
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<1, 1>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 1
+/\ genSeq = 1
+/\ rowLock = (k :> b)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> b), ep |-> (k :> <<1, 1>>), ctr |-> (k :> 1)]
+/\ zombie = none
+/\ grant = (a :> 2 @@ b :> 3)
+/\ key = (a :> k @@ b :> k)
+/\ cache = ( g1 :> (a :> (k :> <<1, 2>>) @@ b :> (k :> <<1, 1>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 9: <Commit line 324, col 5 to line 332, col 78 of module Fencing>
+/\ done = (a :> FALSE @@ b :> TRUE)
+/\ seq = 3
+/\ undo = (k :> none)
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "locked" @@ b :> "locked")
+/\ minGen = 1
+/\ newest = (k :> 3)
+/\ lastCommit = [grant |-> 3, newest |-> 3]
+/\ fenceState = (k :> [owner |-> b, ep |-> <<1, 1>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 2
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 1
+/\ genSeq = 1
+/\ rowLock = (k :> none)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> b), ep |-> (k :> <<1, 1>>), ctr |-> (k :> 1)]
+/\ zombie = none
+/\ grant = (a :> 2 @@ b :> 3)
+/\ key = (a :> k @@ b :> k)
+/\ cache = ( g1 :> (a :> (k :> <<1, 2>>) @@ b :> (k :> <<1, 1>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 10: <Enter line 267, col 5 to line 282, col 69 of module Fencing>
+/\ done = (a :> FALSE @@ b :> TRUE)
+/\ seq = 3
+/\ undo = (k :> [newest |-> 3, row |-> [owner |-> b, ep |-> <<1, 1>>]])
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "txn" @@ b :> "locked")
+/\ minGen = 1
+/\ newest = (k :> 3)
+/\ lastCommit = [grant |-> 3, newest |-> 3]
+/\ fenceState = (k :> [owner |-> a, ep |-> <<1, 2>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 2
+/\ txnEp = (a :> <<1, 2>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 1
+/\ genSeq = 1
+/\ rowLock = (k :> a)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> b), ep |-> (k :> <<1, 1>>), ctr |-> (k :> 1)]
+/\ zombie = none
+/\ grant = (a :> 2 @@ b :> 3)
+/\ key = (a :> k @@ b :> k)
+/\ cache = ( g1 :> (a :> (k :> <<1, 2>>) @@ b :> (k :> <<1, 1>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 11: <Write line 298, col 5 to line 308, col 62 of module Fencing>
+/\ done = (a :> FALSE @@ b :> TRUE)
+/\ seq = 3
+/\ undo = (k :> [newest |-> 3, row |-> [owner |-> b, ep |-> <<1, 1>>]])
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "wrote" @@ b :> "locked")
+/\ minGen = 1
+/\ newest = (k :> 3)
+/\ lastCommit = [grant |-> 3, newest |-> 3]
+/\ fenceState = (k :> [owner |-> a, ep |-> <<1, 2>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 2
+/\ txnEp = (a :> <<1, 2>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 1
+/\ genSeq = 1
+/\ rowLock = (k :> a)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> b), ep |-> (k :> <<1, 1>>), ctr |-> (k :> 1)]
+/\ zombie = none
+/\ grant = (a :> 2 @@ b :> 3)
+/\ key = (a :> k @@ b :> k)
+/\ cache = ( g1 :> (a :> (k :> <<1, 2>>) @@ b :> (k :> <<1, 1>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+State 12: <Commit line 324, col 5 to line 332, col 78 of module Fencing>
+/\ done = (a :> TRUE @@ b :> TRUE)
+/\ seq = 3
+/\ undo = (k :> none)
+/\ paused = (a :> FALSE @@ b :> FALSE)
+/\ conn = (a :> g1 @@ b :> g1)
+/\ stage = (a :> "locked" @@ b :> "locked")
+/\ minGen = 1
+/\ newest = (k :> 3)
+/\ lastCommit = [grant |-> 2, newest |-> 3]
+/\ fenceState = (k :> [owner |-> a, ep |-> <<1, 2>>])
+/\ pgReplid = 1
+/\ replica = [owner |-> (k :> none), ep |-> (k :> <<0, 0>>), ctr |-> (k :> 0)]
+/\ gwReplid = (g1 :> 1 @@ g2 :> 1)
+/\ replid = 2
+/\ txnEp = (a :> <<0, 0>> @@ b :> <<0, 0>>)
+/\ crashes = 0
+/\ up = (g1 :> TRUE @@ g2 :> TRUE)
+/\ failovers = 1
+/\ genSeq = 1
+/\ rowLock = (k :> none)
+/\ gwGen = (g1 :> 1 @@ g2 :> 1)
+/\ master = [owner |-> (k :> b), ep |-> (k :> <<1, 1>>), ctr |-> (k :> 1)]
+/\ zombie = none
+/\ grant = (a :> 2 @@ b :> 3)
+/\ key = (a :> k @@ b :> k)
+/\ cache = ( g1 :> (a :> (k :> <<1, 2>>) @@ b :> (k :> <<1, 1>>)) @@
+  g2 :> (a :> (k :> <<0, 0>>) @@ b :> (k :> <<0, 0>>)) )
+
+69177 states generated, 27973 distinct states found, 12242 states left on queue.
+The depth of the complete state graph search is 12.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 01s at (2026-12-07 23:57:33)
