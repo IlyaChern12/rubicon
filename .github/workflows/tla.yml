@@ -27,8 +27,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: hashFiles('models/tla/Makefile') != ''
         with:
           distribution: temurin
           java-version: "21"
       - name: Model-check with TLC
+        if: hashFiles('models/tla/Makefile') != ''
         run: make tla
