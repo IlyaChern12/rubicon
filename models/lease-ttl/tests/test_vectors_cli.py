@@ -12,7 +12,7 @@ from lease_ttl.cli import load_samples, main
 from lease_ttl.histogram import Histogram, Layout
 from lease_ttl.selector import recommend
 from lease_ttl.types import Params
-from lease_ttl.vectors import SCHEMA, cases, write_vectors
+from lease_ttl.vectors import EXACT_REL_TOL, SCHEMA, cases, write_vectors
 
 VECTORS = Path(__file__).resolve().parent.parent / "vectors"
 SEED = 20261207
@@ -49,12 +49,27 @@ def test_fr08_vectors_match_implementation(doc: dict[str, Any]) -> None:
     assert abs(rec.ttl_ms - exp["ttl_ms"]) <= tol
 
 
+def _same(a: Any, b: Any, rel_tol: float) -> bool:
+    if isinstance(a, float) or isinstance(b, float):
+        return math.isclose(a, b, rel_tol=rel_tol, abs_tol=1e-12) or a == b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same(a[k], b[k], rel_tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_same(x, y, rel_tol) for x, y in zip(a, b, strict=True))
+    return bool(a == b)
+
+
 def test_vectors_are_reproducible(tmp_path: Path) -> None:
     write_vectors(tmp_path, SEED)
     fresh = sorted(p.name for p in tmp_path.glob("*.json"))
     assert fresh == sorted(p.name for p in VECTORS.glob("*.json"))
     for name in fresh:
-        assert (tmp_path / name).read_text() == (VECTORS / name).read_text(), name
+        got = json.loads((tmp_path / name).read_text())
+        want = json.loads((VECTORS / name).read_text())
+        # Floats may differ in the last digits between platforms; a thousandth
+        # of the vector's own tolerance still catches any real change.
+        rel_tol = want.get("expected", {}).get("rel_tol", EXACT_REL_TOL) / 1000
+        assert _same(got, want, rel_tol), name
 
 
 def test_layout_document_matches_layout() -> None:
