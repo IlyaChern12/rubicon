@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      opentelemetry:
+        patterns: ["go.opentelemetry.io/*"]
+      testcontainers:
+        patterns: ["github.com/testcontainers/*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /deploy/docker
+    schedule:
+      interval: weekly
+  - package-ecosystem: uv
+    directories:
+      - /models/lease-ttl
+      - /experiments
+    schedule:
+      interval: weekly

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/IlyaChern12/rubicon/api/schemas/event.v1.json",
+  "title": "Rubicon audit event",
+  "description": "Audit journal record written through the outbox and exported to S3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "ts", "type", "gateway_id"],
+  "properties": {
+    "id": {
+      "description": "UUIDv7 of the event.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "ts": {
+      "description": "Time of the event, RFC 3339.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "lock_acquired",
+        "lock_extended",
+        "lock_released",
+        "txn_entered",
+        "write_accepted",
+        "write_rejected",
+        "write_without_epoch",
+        "precommit_rollback",
+        "generation_changed",
+        "fail_closed",
+        "config_applied"
+      ]
+    },
+    "gateway_id": {
+      "description": "Identifier of the gateway or service that produced the event.",
+      "type": "string",
+      "minLength": 1
+    },
+    "client_id": {
+      "description": "Client identity: sidecar RUBICON_CLIENT_ID or PROXY protocol source address.",
+      "type": "string"
+    },
+    "lock_key": {
+      "description": "Lock key chosen by the application.",
+      "type": "string"
+    },
+    "epoch": {
+      "description": "Ownership epoch in the form generation:counter.",
+      "type": "string",
+      "pattern": "^[0-9]+:[0-9]+$"
+    },
+    "table": {
+      "description": "Schema-qualified table name.",
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["observe", "protect"]
+    },
+    "trace_id": {
+      "description": "OpenTelemetry trace identifier, 32 hex digits.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "details": {
+      "description": "Event-specific fields.",
+      "type": "object"
+    }
+  }
+}

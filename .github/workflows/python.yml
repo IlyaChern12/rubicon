@@ -1,0 +1,63 @@
+name: python
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - models/lease-ttl/**
+      - experiments/**
+      - .github/workflows/python.yml
+  pull_request:
+    paths:
+      - models/lease-ttl/**
+      - experiments/**
+      - .github/workflows/python.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [models/lease-ttl, experiments]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Detect project
+        id: detect
+        working-directory: .
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          if [ -f "$PROJECT/pyproject.toml" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$PROJECT has no pyproject.toml, skipping"
+          fi
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.detect.outputs.present == 'true'
+        with:
+          working-directory: ${{ matrix.project }}
+      - if: steps.detect.outputs.present == 'true'
+        run: uv sync --locked
+      - if: steps.detect.outputs.present == 'true'
+        run: uv run ruff check .
+      - if: steps.detect.outputs.present == 'true'
+        run: uv run ruff format --check .
+      - if: steps.detect.outputs.present == 'true'
+        run: uv run mypy --strict .
+      - if: steps.detect.outputs.present == 'true'
+        run: uv run pytest
