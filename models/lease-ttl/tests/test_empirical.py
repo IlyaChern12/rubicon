@@ -10,6 +10,7 @@ from lease_ttl.empirical import (
     dkw_margin,
     dkw_min_samples,
     recommend_empirical,
+    recommend_ewma,
 )
 from lease_ttl.histogram import Histogram
 from lease_ttl.types import InsufficientDataError, Params
@@ -71,11 +72,31 @@ def test_empirical_histogram_returns_upper_bucket_edge() -> None:
     assert rec.uncertainty.lower_ms == pytest.approx(0.951)
 
 
+def test_ewma_tracks_newest_regime() -> None:
+    rng = np.random.default_rng(5)
+    old = rng.exponential(10.0, 200_000)
+    new = rng.exponential(40.0, 200_000)
+    x = np.concatenate((old, new))
+    plain = recommend_empirical(x, 0.01, Params())
+    ewma = recommend_ewma(x, 0.01, Params(half_life=20_000))
+    true_new = float(stats.expon(scale=40.0).isf(0.01))
+    assert ewma.method == "ewma"
+    assert ewma.n_eff < x.size
+    assert abs(ewma.uncertainty.point_ms - true_new) < abs(plain.uncertainty.point_ms - true_new)
+    assert ewma.ttl_ms >= true_new
+
+
+def test_ewma_default_half_life() -> None:
+    rec = recommend_ewma(np.ones(5000), 0.2, Params())
+    w = np.exp2(-np.arange(5000) / 1000.0)
+    assert rec.n_eff == pytest.approx(w.sum() ** 2 / (w * w).sum())
+
+
 def test_eps_validation() -> None:
     with pytest.raises(ValueError, match="eps"):
         recommend_empirical([1.0], 0.0, Params())
     with pytest.raises(ValueError, match="eps"):
-        recommend_empirical([1.0], 0.7, Params())
+        recommend_ewma([1.0], 0.7, Params())
 
 
 @pytest.mark.parametrize(

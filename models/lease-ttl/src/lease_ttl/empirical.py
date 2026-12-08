@@ -53,3 +53,16 @@ def recommend_empirical(samples: Samples, eps: float, params: Params) -> Recomme
     """Empirical quantile over the newest ``params.window`` samples."""
     check_eps(eps)
     return quantile_bound(prepare(samples, params), eps, params.confidence)
+
+
+def recommend_ewma(samples: Samples, eps: float, params: Params) -> Recommendation:
+    """Exponentially weighted empirical quantile for non-stationary load.
+
+    Raw samples are weighted by ``2**(-age / half_life)`` and the DKW margin
+    uses the Kish effective sample size. A single histogram has no order, so
+    decay must already be applied by ``merge_decayed``.
+    """
+    check_eps(eps)
+    half_life = params.half_life if params.half_life is not None else params.ewma_half_life
+    rec = quantile_bound(prepare(samples, params, half_life), eps, params.confidence)
+    return Recommendation(rec.ttl_ms, rec.uncertainty, "ewma", rec.n_eff, rec.details)
