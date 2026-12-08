@@ -1,0 +1,27 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 102 and seed 732705903006738732 with 8 workers on 8 cores with 3641MB heap and 64MB offheap memory [pid: 96446] (Mac OS X 27.2.1 aarch64, Oracle Corporation 22 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file Fencing.tla
+Parsing file Naturals.tla
+Parsing file TLC.tla
+Parsing file Sequences.tla
+Parsing file FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Fencing
+Starting... (2026-12-07 23:56:04)
+Computing initial states...
+Computed 2 initial states...
+Finished computing initial states: 4 states generated, with 2 of them distinct at 2026-12-07 23:56:04.
+Progress(15) at 2026-12-07 23:56:07: 1,218,421 states generated (1,218,421 s/min), 397,393 distinct states found (397,393 ds/min), 186,736 states left on queue.
+Progress(23) at 2026-12-07 23:57:07: 32,827,457 states generated (31,609,036 s/min), 7,001,005 distinct states found (6,603,612 ds/min), 850,644 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.8E-5
+  based on the actual fingerprints:  val = 5.0E-6
+46021091 states generated, 8778215 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 33.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 10 and the 95th percentile is 3).
+Finished in 01min 27s at (2026-12-07 23:57:31)
