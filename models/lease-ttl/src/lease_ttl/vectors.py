@@ -30,6 +30,10 @@ LAYOUT_SCHEMA = "lease-ttl-layout/v1"
 # but floating-point summation order may differ slightly.
 EVT_REL_TOL = 0.01
 EXACT_REL_TOL = 1e-9
+# The GPD fit stops at the optimizer's tolerance, and its last digits differ
+# between platforms (BLAS, libm). Six significant digits keep the stored
+# values stable while staying far inside EVT_REL_TOL.
+EVT_DIGITS = 6
 # Covers rounding up to whole milliseconds on either side of an integer.
 ABS_TOL_MS = 1.0
 
@@ -195,17 +199,23 @@ def _build_input(case: Case, seed: int) -> tuple[dict[str, Any], Histogram]:
     return {"histogram": h.to_dict()}, h
 
 
+def _round_sig(v: float, digits: int) -> float:
+    return float(f"{v:.{digits}g}")
+
+
 def _expected(rec: Recommendation) -> dict[str, Any]:
     d = rec.to_dict()
     keep = ("capped", "gof_failed", "threshold_ms", "xi", "zeta", "raw_ttl_ms")
+    details = {k: v for k, v in d["details"].items() if k in keep}
+    fields = ("ttl_ms", "point_ms", "lower_ms", "upper_ms", "n_eff")
+    out = {k: d[k] for k in fields}
+    if rec.method == "evt":
+        out = {k: _round_sig(v, EVT_DIGITS) for k, v in out.items()}
+        details = {k: _round_sig(v, EVT_DIGITS) for k, v in details.items()}
     return {
         "method": d["method"],
-        "ttl_ms": d["ttl_ms"],
-        "point_ms": d["point_ms"],
-        "lower_ms": d["lower_ms"],
-        "upper_ms": d["upper_ms"],
-        "n_eff": d["n_eff"],
-        "details": {k: v for k, v in d["details"].items() if k in keep},
+        **out,
+        "details": details,
         "rel_tol": EVT_REL_TOL if rec.method == "evt" else EXACT_REL_TOL,
         "abs_tol_ms": ABS_TOL_MS,
     }

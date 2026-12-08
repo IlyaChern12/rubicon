@@ -42,17 +42,17 @@
   "expected": {
     "method": "evt",
     "ttl_ms": 402.0,
-    "point_ms": 282.75860440002634,
-    "lower_ms": 222.34770169745624,
-    "upper_ms": 442.4988876968959,
+    "point_ms": 282.759,
+    "lower_ms": 222.348,
+    "upper_ms": 442.499,
     "n_eff": 300.0,
     "details": {
       "capped": 0.0,
       "gof_failed": 0.0,
-      "raw_ttl_ms": 401.4172478901338,
+      "raw_ttl_ms": 401.417,
       "threshold_ms": 78.961,
-      "xi": 0.2989870607029816,
-      "zeta": 0.22333333333333333
+      "xi": 0.298987,
+      "zeta": 0.223333
     },
     "rel_tol": 0.01,
     "abs_tol_ms": 1.0
