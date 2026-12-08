@@ -1,0 +1,60 @@
+{
+  "schema": "lease-ttl-vector/v1",
+  "name": "evt_pareto_1e-2",
+  "description": "EVT branch at eps 1e-2",
+  "input": {
+    "histogram": {
+      "layout": {
+        "min_us": 100,
+        "sub_buckets": 8,
+        "octaves": 25
+      },
+      "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 337, 326, 257, 224, 162, 129, 125, 101, 57, 69, 48, 34, 18, 20, 22, 18, 11, 6, 6, 7, 3, 6, 0, 1, 3, 2, 0, 2, 3, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    "eps": 0.01,
+    "method": "auto",
+    "params": {
+      "confidence": 0.95,
+      "window": null,
+      "half_life": null,
+      "ewma_half_life": 1000.0,
+      "evt_factor": 10.0,
+      "min_samples": 100,
+      "min_exceedances": 30,
+      "tail_fractions": [0.2, 0.15, 0.1, 0.07, 0.05, 0.03, 0.02, 0.01],
+      "ad_critical": 1.0,
+      "xi_min": -0.5,
+      "xi_max": 1.5,
+      "min_ttl_ms": 10.0,
+      "max_ttl_ms": 600000.0,
+      "default_ttl_ms": 30000.0,
+      "fixed_multiplier": 3.0,
+      "rfc_alpha": 0.125,
+      "rfc_beta": 0.25,
+      "rfc_k": 4.0,
+      "clock_granularity_ms": 1.0,
+      "phi_threshold": null,
+      "phi_min_std_ms": 1.0,
+      "mode": "lease",
+      "renew_fraction": 0.3333333333333333
+    }
+  },
+  "expected": {
+    "method": "evt",
+    "ttl_ms": 137.0,
+    "point_ms": 118.90436560187331,
+    "lower_ms": 105.0289796797696,
+    "upper_ms": 140.24777943640757,
+    "n_eff": 2000.0,
+    "details": {
+      "capped": 0.0,
+      "gof_failed": 0.0,
+      "raw_ttl_ms": 136.0909325523786,
+      "threshold_ms": 36.204,
+      "xi": 0.42853756729557096,
+      "zeta": 0.22
+    },
+    "rel_tol": 0.01,
+    "abs_tol_ms": 1.0
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "lease-ttl-vector/v1",
+  "name": "watchdog_empirical",
+  "description": "watchdog mode on the empirical branch",
+  "input": {
+    "histogram": {
+      "layout": {
+        "min_us": 100,
+        "sub_buckets": 8,
+        "octaves": 25
+      },
+      "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 5, 3, 19, 17, 40, 46, 77, 105, 104, 166, 239, 271, 334, 421, 507, 643, 696, 857, 896, 1003, 1029, 1088, 1236, 1161, 1084, 1083, 987, 925, 824, 791, 649, 510, 450, 363, 297, 232, 182, 132, 100, 69, 49, 27, 23, 19, 9, 9, 8, 7, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 4, 3, 4, 3, 5, 7, 7, 7, 14, 9, 11, 12, 9, 18, 21, 16, 15, 9, 7, 8, 5, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    "eps": 0.01,
+    "method": "auto",
+    "params": {
+      "confidence": 0.95,
+      "window": null,
+      "half_life": null,
+      "ewma_half_life": 1000.0,
+      "evt_factor": 10.0,
+      "min_samples": 100,
+      "min_exceedances": 30,
+      "tail_fractions": [0.2, 0.15, 0.1, 0.07, 0.05, 0.03, 0.02, 0.01],
+      "ad_critical": 1.0,
+      "xi_min": -0.5,
+      "xi_max": 1.5,
+      "min_ttl_ms": 10.0,
+      "max_ttl_ms": 600000.0,
+      "default_ttl_ms": 30000.0,
+      "fixed_multiplier": 3.0,
+      "rfc_alpha": 0.125,
+      "rfc_beta": 0.25,
+      "rfc_k": 4.0,
+      "clock_granularity_ms": 1.0,
+      "phi_threshold": null,
+      "phi_min_std_ms": 1.0,
+      "mode": "watchdog",
+      "renew_fraction": 0.3333333333333333
+    }
+  },
+  "expected": {
+    "method": "empirical",
+    "ttl_ms": 731.0,
+    "point_ms": 66.398,
+    "lower_ms": 19.74,
+    "upper_ms": 631.69,
+    "n_eff": 20000.0,
+    "details": {
+      "capped": 0.0,
+      "raw_ttl_ms": 487.099
+    },
+    "rel_tol": 1e-09,
+    "abs_tol_ms": 1.0
+  }
+}
