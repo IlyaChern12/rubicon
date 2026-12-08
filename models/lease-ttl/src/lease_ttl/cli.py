@@ -84,6 +84,21 @@ def _cmd_vectors(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_report(args: argparse.Namespace) -> int:
+    from lease_ttl.report import build_report  # noqa: PLC0415 - matplotlib is slow to import
+
+    build_report(args.out, trials=args.trials, seed=args.seed, jobs=args.jobs)
+    print(f"report written to {args.out}")
+    return 0
+
+
+def _positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be positive, got {value}")
+    return value
+
+
 def _non_negative_int(text: str) -> int:
     value = int(text)
     if value < 0:
@@ -113,6 +128,14 @@ def build_parser() -> argparse.ArgumentParser:
     vec.add_argument("--seed", type=_non_negative_int, default=DEFAULT_SEED)
     vec.set_defaults(func=_cmd_vectors)
 
+    rep = sub.add_parser("report", help="run the simulation study and draw figures")
+    rep.add_argument("--out", type=Path, default=Path("figures"))
+    rep.add_argument("--trials", type=_positive_int, default=200)
+    rep.add_argument("--seed", type=_non_negative_int, default=DEFAULT_SEED)
+    rep.add_argument(
+        "--jobs", type=_non_negative_int, default=0, help="worker processes, 0 = CPU count"
+    )
+    rep.set_defaults(func=_cmd_report)
     return parser
 
 
