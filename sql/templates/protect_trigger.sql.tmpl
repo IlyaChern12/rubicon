@@ -1,0 +1,29 @@
+-- {{.Table}}: mapping {{.Mapping}}, mode {{.Mode}}, strategy {{.Strategy}}
+CREATE OR REPLACE FUNCTION fence_protect.{{.Func}}() RETURNS trigger
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path = pg_catalog, pg_temp
+AS $rubicon$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        PERFORM fence.check_write({{lit .Table}}, {{lit .Mode}}, {{lit .Strategy}}, TG_OP,
+            ARRAY[({{.NewKey}})::text], NULL);
+        RETURN NEW;
+    ELSIF TG_OP = 'UPDATE' THEN
+        PERFORM fence.check_write({{lit .Table}}, {{lit .Mode}}, {{lit .Strategy}}, TG_OP,
+            ARRAY[({{.NewKey}})::text, ({{.OldKey}})::text], to_jsonb(OLD));
+        RETURN NEW;
+    END IF;
+    PERFORM fence.check_write({{lit .Table}}, {{lit .Mode}}, {{lit .Strategy}}, TG_OP,
+        ARRAY[({{.OldKey}})::text], to_jsonb(OLD));
+    RETURN OLD;
+END
+$rubicon$;
+ALTER FUNCTION fence_protect.{{.Func}}() OWNER TO rubicon_control;
+REVOKE ALL ON FUNCTION fence_protect.{{.Func}}() FROM PUBLIC;
+DROP TRIGGER IF EXISTS rubicon_protect ON {{.QTable}};
+CREATE TRIGGER rubicon_protect BEFORE INSERT OR UPDATE OR DELETE ON {{.QTable}}
+    FOR EACH ROW EXECUTE FUNCTION fence_protect.{{.Func}}();
+DROP TRIGGER IF EXISTS rubicon_precommit ON {{.QTable}};
+CREATE CONSTRAINT TRIGGER rubicon_precommit AFTER INSERT OR UPDATE OR DELETE ON {{.QTable}}
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION fence.precommit_check({{lit .Mode}});
