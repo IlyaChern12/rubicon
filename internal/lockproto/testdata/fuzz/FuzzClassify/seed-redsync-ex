@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("*6\r\n$3\r\nset\r\n$1\r\nk\r\n$1\r\nv\r\n$2\r\nex\r\n$1\r\n8\r\n$2\r\nnx\r\n")

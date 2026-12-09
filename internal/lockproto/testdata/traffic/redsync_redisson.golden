@@ -1,0 +1,30 @@
+hello    none
+client   none
+client   none
+set      acquire           none                   redsync  key=lock:account:42 token=rvpVJ6tQB2KNDJnAAOR23w== ttl=8s
+evalsha  extend            redsync-extend         redsync  key=lock:account:42 token=rvpVJ6tQB2KNDJnAAOR23w== ttl=8s
+eval     extend            redsync-extend         redsync  key=lock:account:42 token=rvpVJ6tQB2KNDJnAAOR23w== ttl=8s
+evalsha  release           redsync-release        redsync  key=lock:account:42 token=rvpVJ6tQB2KNDJnAAOR23w== ttl=0s
+eval     release           redsync-release        redsync  key=lock:account:42 token=rvpVJ6tQB2KNDJnAAOR23w== ttl=0s
+set      acquire           none                   redsync  key={order}:7 token=+/Ls8gL7waeCIlBF/t/1MQ== ttl=3s
+evalsha  extend_or_acquire redsync-extend-setnx   redsync  key={order}:7 token=+/Ls8gL7waeCIlBF/t/1MQ== ttl=3s
+eval     extend_or_acquire redsync-extend-setnx   redsync  key={order}:7 token=+/Ls8gL7waeCIlBF/t/1MQ== ttl=3s
+evalsha  release           redsync-release        redsync  key={order}:7 token=+/Ls8gL7waeCIlBF/t/1MQ== ttl=0s
+evalsha  unknown-sha
+eval     acquire           redisson-acquire       redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=30s
+evalsha  acquire           redisson-acquire       redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=30s
+evalsha  unknown-sha
+eval     extend            redisson-extend        redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=30s
+evalsha  unknown-sha
+eval     release           redisson-release       redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=0s
+evalsha  release           redisson-release       redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=0s
+evalsha  unknown-sha
+eval     acquire           redisson-acquire       redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=30s
+evalsha  acquire           redisson-acquire       redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=30s
+evalsha  unknown-sha
+eval     extend            redisson-extend-batch  redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=30s
+evalsha  unknown-sha
+eval     release           redisson-release       redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=0s
+del      none
+evalsha  release           redisson-release       redisson key=inventory:sku:9 token=8a1c-uuid:1 ttl=0s
+get      none
