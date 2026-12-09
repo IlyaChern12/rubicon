@@ -6,7 +6,7 @@ import (
 )
 
 func TestVersion(t *testing.T) {
-	if v := Version(); v < 1 {
+	if v := Version(); v < 5 {
 		t.Fatalf("Version() = %d", v)
 	}
 }
