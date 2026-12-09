@@ -9,12 +9,23 @@ updates:
         patterns: ["go.opentelemetry.io/*"]
       testcontainers:
         patterns: ["github.com/testcontainers/*"]
+  - package-ecosystem: gomod
+    directory: /demo
+    schedule:
+      interval: weekly
+  - package-ecosystem: maven
+    directory: /demo/billing-redisson
+    schedule:
+      interval: weekly
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
   - package-ecosystem: docker
-    directory: /deploy/docker
+    directories:
+      - /deploy/docker
+      - /demo
+      - /demo/billing-redisson
     schedule:
       interval: weekly
   - package-ecosystem: uv
