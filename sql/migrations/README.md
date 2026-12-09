@@ -1,5 +1,13 @@
 # sql/migrations
 
-Миграции служебной схемы `fence` в формате goose (`NNNN_name.sql` с разделами `-- +goose Up` и `-- +goose Down`): таблицы `fence_state`, `fence_violation`, `meta`, `lock_mapping`, `config_version`, `outbox_event`, последовательность `generation_seq`, функции `fence.enter` и `fence.next_generation`, роли.
+Миграции служебной схемы `fence` в формате goose (`NNNN_name.sql`, разделы `-- +goose Up` и `-- +goose Down`). Встроены в Go через `embed` (пакет `migrations`), применяются `fenceschema.Migrate`; таблица версий – `public.rubicon_schema_version`.
 
-Статус: каталог зарезервирован, миграции появятся вместе с `internal/fenceschema`.
+| Файл | Содержание |
+|---|---|
+| `0001_fence_schema.sql` | роли, схемы `fence` и `fence_protect`, таблицы, права |
+| `0002_generation.sql` | `fence.next_generation`, `fence.compact`, запись событий |
+| `0003_enter.sql` | `fence.enter` и правило А13, печать настроек, `fence.log_violation` |
+| `0004_protect.sql` | проверки триггеров защиты: `fence.check_write`, `fence.precommit_check` |
+| `0005_hold_histogram.sql` | `fence.hold_histogram` с секциями по дням, `fence.ttl_recommendation` |
+
+Каждая миграция создаёт объекты под `SET LOCAL ROLE rubicon_owner` и в конце делает `RESET ROLE`, чтобы таблица версий goose осталась за тем, кто запускал миграцию. Роли кластерные, поэтому `Down` их не удаляет. Модель данных и правила – в `sql/README.md`.

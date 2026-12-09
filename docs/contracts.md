@@ -84,7 +84,11 @@ fence.enter(p_client text, p_epochs jsonb, p_via text) returns void
    - поколение ниже `fence.meta.min_generation` – нарушение (причина `stale_generation`).
 4. В режиме `protect` нарушение – `RAISE` с `SQLSTATE '40001'` и `DETAIL` в JSON; в режиме `observe` – строка в `fence.fence_violation`, транзакция продолжается.
 
-GUC: `fence.client` (`GUCClient`), `fence.epochs` (`GUCEpochs`), `fence.via` (`GUCVia`).
+GUC: `fence.client` (`GUCClient`), `fence.epochs` (`GUCEpochs`), `fence.via` (`GUCVia`) и служебный `fence.seal`.
+
+Первые три значения любой сеанс может выставить сам через `set_config`, поэтому `fence.enter` дополнительно ставит `fence.seal` – дайджест секрета из `fence.seal_key`, PID обслуживающего процесса, начала транзакции и трёх значений. Триггеры доверяют значениям только при совпадающей печати, иначе считают, что отметки шлюза нет (ADR 0008).
+
+`DETAIL` нарушения – JSON (тип `fenceschema.Violation`): `type` (`write_rejected`, для проверки перед фиксацией – `precommit_rollback`), `reason`, `stage` (`enter`, `trigger`, `precommit`), `mode`, `gateway_id`, `client_id`, `lock_key`, `epoch`, `registered_epoch`, `registered_owner`, `table`, `operation`, `details`. Отклонённая транзакция откатывается вместе со строкой журнала, поэтому шлюз до ответа клиенту сохраняет нарушение отдельным вызовом `fence.log_violation(p_detail jsonb) returns bigint` под ролью `rubicon_gateway` (`fenceschema.LogViolationQuery`).
 
 ## 7. Триггер защиты
 
@@ -93,18 +97,22 @@ GUC: `fence.client` (`GUCClient`), `fence.epochs` (`GUCEpochs`), `fence.via` (`G
 - Запись прикладной роли без `fence.via` в режиме `protect` отклоняется (FR-13, причина `missing_via`).
 - Запись без эпохи для ключа (в `fence.epochs` нет этого ключа): триггер читает строку `fence_state` ключа под `FOR SHARE`. Если строки нет, владелец в ней не назван или совпадает с `fence.client`, запись пропускается, в журнал пишется событие `write_without_epoch`. Если назван другой владелец – нарушение с причиной `missing_epoch`.
 - Нарушение в режиме `protect` – `40001`, в режиме `observe` – строка в `fence.fence_violation`, запись продолжается.
+- Служебные сеансы (суперпользователь, члены `rubicon_owner` и `rubicon_control`, определяются по `session_user`) проходят без отметки шлюза с событием `write_without_epoch` и причиной `service_role`.
+- Функции сгенерированных триггеров лежат в схеме `fence_protect`, владелец `rubicon_control`. `TRUNCATE` строковые триггеры не видят, поэтому прикладным ролям это право не выдаётся.
 
 Безусловный пропуск записи без эпохи небезопасен: клиент, чья блокировка истекла, пока он стоял на паузе, после отказа шлюза приходит без эпохи и пишет поверх нового владельца (конфигурация `FencingNoEpochPass`). Правило с проверкой владельца под `FOR SHARE` TLC проверяет без нарушений (`FencingNoEpochOwner`).
 
 ## 8. Объекты и роли PostgreSQL
 
-Схема `fence`: `fence.fence_state`, `fence.fence_violation`, `fence.meta`, `fence.lock_mapping`, `fence.config_version`, `fence.outbox_event`, `fence.generation_seq`.
+Схема `fence`: `fence.fence_state`, `fence.fence_violation`, `fence.meta`, `fence.lock_mapping`, `fence.config_version`, `fence.outbox_event`, `fence.generation_seq`, `fence.generation_history`, `fence.seal_key`, `fence.before_image`, `fence.hold_histogram`, `fence.ttl_recommendation`. Схема `fence_protect` – функции сгенерированных триггеров.
+
+Функции: `fence.enter`, `fence.next_generation`, `fence.log_violation`, `fence.check_write` (вызывают триггеры), `fence.precommit_check` (отложенный constraint-триггер), `fence.compact`, `fence.maintain_hold_histogram`. Миграции применяет суперпользователь; роли создаются с `NOLOGIN`, пароли и `LOGIN` задаёт окружение.
 
 | Роль | Назначение |
 |---|---|
 | `rubicon_owner` | владелец схемы `fence` |
-| `rubicon_gateway` | служебные вызовы шлюза (`fence.next_generation`) |
-| `rubicon_control` | сервис управления: соответствия, триггеры, компакция |
+| `rubicon_gateway` | служебные вызовы шлюза (`fence.next_generation`, `fence.log_violation`) |
+| `rubicon_control` | сервис управления: соответствия, триггеры (нужно право `TRIGGER` на защищаемые таблицы), компакция |
 | `rubicon_exporter` | экспортёр журнала: чтение и отметка `fence.outbox_event` |
 | `rubicon_auditor` | только чтение журнала |
 | `app_billing`, `app_inventory` | прикладные роли: нет прав на таблицы `fence`, только `EXECUTE` на `fence.enter` |
@@ -171,4 +179,5 @@ mappings:
 
 - Отклонение записи клиенту – `ErrorResponse` с `SQLSTATE 40001`, сообщение начинается с `rubicon:`.
 - Fail-closed по Redis – `40001` с причиной `lock_service_unavailable`.
-- Причины нарушений: `stale_epoch`, `foreign_owner`, `stale_generation`, `missing_via`, `missing_epoch`.
+- Причины нарушений: `stale_epoch`, `foreign_owner`, `stale_generation`, `missing_via`, `missing_epoch`; проверка шлюза перед фиксацией – `precommit_lock_lost` (блокировка утрачена или её срок меньше δ, транзакция откатывается).
+- `DETAIL` нарушения – JSON из раздела 6; шлюз сохраняет его через `fence.log_violation` до ответа клиенту.

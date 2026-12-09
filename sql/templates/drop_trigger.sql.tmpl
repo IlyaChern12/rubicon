@@ -1,0 +1,4 @@
+-- {{.Table}}: remove protection
+DROP TRIGGER IF EXISTS rubicon_precommit ON {{.QTable}};
+DROP TRIGGER IF EXISTS rubicon_protect ON {{.QTable}};
+DROP FUNCTION IF EXISTS fence_protect.{{.Func}}();
