@@ -1,0 +1,2 @@
+go test fuzz v1
+string("lpad({row}.n::text, 8, '0')")
