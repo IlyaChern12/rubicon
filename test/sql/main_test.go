@@ -4,10 +4,13 @@ package sqltest
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/IlyaChern12/rubicon/internal/contracts"
@@ -51,6 +54,24 @@ func run(m *testing.M) int {
 	return m.Run()
 }
 
+// pgError returns the PostgreSQL error inside err, failing the test if there
+// is none.
+func pgError(t *testing.T, err error) *pgconn.PgError {
+	t.Helper()
+	var pgErr *pgconn.PgError
+	if !errors.As(err, &pgErr) {
+		t.Fatalf("want a PostgreSQL error, got %v", err)
+	}
+	return pgErr
+}
+
+func mustExec(t testing.TB, q fencetest.Querier, sql string, args ...any) {
+	t.Helper()
+	if _, err := q.Exec(t.Context(), sql, args...); err != nil {
+		t.Fatalf("%s: %v", sql, err)
+	}
+}
+
 func queryInt(t testing.TB, pool *pgxpool.Pool, sql string, args ...any) int64 {
 	t.Helper()
 	var n int64
@@ -58,4 +79,9 @@ func queryInt(t testing.TB, pool *pgxpool.Pool, sql string, args ...any) int64 {
 		t.Fatalf("%s: %v", sql, err)
 	}
 	return n
+}
+
+// inTx runs fn in a transaction of pool and commits it when fn succeeds.
+func inTx(ctx context.Context, pool *pgxpool.Pool, fn func(pgx.Tx) error) error {
+	return pgx.BeginFunc(ctx, pool, fn)
 }
