@@ -1,0 +1,9 @@
+*
+!go.mod
+!go.sum
+!internal/
+!inventory-redsync/
+!manual-fencing/
+!checker/
+!scenario/
+**/*_test.go
