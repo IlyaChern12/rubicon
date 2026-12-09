@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("|1\r\n+ttl\r\n:3\r\n%1\r\n=7\r\ntxt:abc\r\n~1\r\n(-12\r\n")
