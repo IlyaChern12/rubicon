@@ -84,6 +84,14 @@ demo-violation: ## Run the stale write scenario against the stand
 	@test -f demo/Makefile || { echo "demo/Makefile does not exist yet"; exit 1; }
 	$(MAKE) -C demo violation
 
+.PHONY: demo
+demo: ## Stale write without and with the gateway on the compose stand
+	$(GO) run ./test/e2e/demo $(DEMO_ARGS)
+
+.PHONY: test-e2e
+test-e2e: ## End-to-end tests of the gateway on the compose stand (needs Docker)
+	$(GO) test -tags e2e -count=1 -timeout 60m -v ./test/e2e/
+
 .PHONY: experiment
 experiment: ## Run experiment series and build reports
 	@test -f experiments/Makefile || { echo "experiments/Makefile does not exist yet"; exit 1; }
