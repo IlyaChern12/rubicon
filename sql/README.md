@@ -26,10 +26,10 @@
 | Роль | Права |
 |---|---|
 | `app_billing`, `app_inventory` и роли из `fenceschema.GrantApplicationRole` | `USAGE` на схему и `EXECUTE` на `fence.enter`, больше ничего |
-| `rubicon_gateway` | `fence.next_generation`, `fence.log_violation`, чтение `meta` и соответствий, запись гистограмм |
+| `rubicon_gateway` | `fence.next_generation`, `fence.log_violation`, `fence.append_events` (события шлюза в outbox), чтение `meta` и соответствий, запись гистограмм |
 | `rubicon_control` | чтение схемы, запись соответствий, `fence.compact`, `fence.maintain_hold_histogram`, создание триггеров |
-| `rubicon_exporter` | чтение `outbox_event` и `before_image`, изменение только `exported_at` |
-| `rubicon_auditor` | только чтение журнала: `outbox_event`, `fence_violation`, `before_image` |
+| `rubicon_exporter` | чтение `outbox_event` и `before_image`, изменение только `exported_at` и `outbox_event.batch` |
+| `rubicon_auditor` | только чтение журнала: `outbox_event`, `fence_violation`, `before_image`, а также `lock_mapping` и `config_version` для `rubiconctl recover` |
 
 ## Правило А13 на примерах
 
