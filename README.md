@@ -27,12 +27,17 @@
 ```
 git clone https://github.com/IlyaChern12/rubicon.git
 cd rubicon
-make compose-up        # стенд: шлюз, Redis + Sentinel, PostgreSQL, PgBouncer, MinIO, наблюдаемость
-make demo-violation    # сценарий «пауза – истечение – захват другим – запоздалая запись»
-make compose-down
+make demo
 ```
 
-Стенд (`deploy/compose`) и демо (`demo`) пока в разработке; цели сообщат, если нужных файлов ещё нет.
+`make demo` поднимает стенд и дважды проигрывает запоздалую запись: экземпляр A берёт блокировку на 41 с, засыпает на 60 с, B захватывает её и пишет, A просыпается и пишет. Без шлюза `checker` находит нарушения, через шлюз запись A отклоняется и нарушений нет. Быстрее – `make demo DEMO_ARGS="-ttl 5s -pause 8s"`. Нужен ещё Go версии из `go.mod`.
+
+```
+make test-e2e          # сквозные тесты, в том числе отказы Redis и шлюза
+docker compose -f deploy/compose/compose.yaml --profile "*" down -v    # убрать стенд
+```
+
+Запуск, конфигурация, топологии и поведение при отказах – `docs/operations.md`.
 
 Сборка и проверки без Docker (Go – версия из `go.mod`, golangci-lint v2):
 
@@ -69,12 +74,13 @@ make fuzz FUZZTIME=30s
 
 ## Статус
 
-Каркас: структура, контракты, конфигурация, CLI, CI и образы. Компоненты шлюза в разработке. Готовность по требованиям отслеживается в `docs/requirements.md`.
+Шлюз работает в топологиях sidecar и пула, целевой сценарий закрыт сквозными тестами. Сервис управления и экспортёр журнала в разработке. Готовность по требованиям отслеживается в `docs/requirements.md`.
 
 ## Документация
 
 - `docs/architecture.md` – компоненты и потоки
 - `docs/requirements.md` – требования FR-01..FR-13, NFR-01..NFR-12
+- `docs/operations.md` – запуск, конфигурация, топологии, отказы
 - `docs/contracts.md` – контракты между компонентами
 - `docs/adr/` – архитектурные решения, список – в `docs/architecture.md`
 
