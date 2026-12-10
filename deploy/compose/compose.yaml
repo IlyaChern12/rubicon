@@ -126,6 +126,8 @@ x-gateway-env: &gateway-env
   # gateway-to-Redis path can be injected without Sentinel noticing them.
   # After a failover the new master is dialed directly.
   RUBICON_REDIS_ADDR_MAP: ${GATEWAY_REDIS_ADDR_MAP:-redis-master:6379=toxiproxy:6379}
+  # Releases lost in a Redis failover are completed on the new master.
+  RUBICON_RELEASE_REPLAY_WINDOW: ${GATEWAY_RELEASE_REPLAY_WINDOW:-30s}
   RUBICON_LIMITS_SHUTDOWN_TIMEOUT: 10s
 
 x-gateway: &gateway

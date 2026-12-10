@@ -30,6 +30,19 @@ func baseEnv() env {
 	}
 }
 
+func TestReleaseReplayOffByDefault(t *testing.T) {
+	for value, want := range map[string]time.Duration{"": 0, "30s": 30 * time.Second} {
+		e := baseEnv()
+		if value != "" {
+			e[EnvReleaseReplay] = value
+		}
+		s, err := LoadSettings(e.environ(), e.lookup)
+		if err != nil || s.ReleaseReplay != want {
+			t.Errorf("%q: %s, %v; want %s", value, s.ReleaseReplay, err, want)
+		}
+	}
+}
+
 func TestLoadSettings(t *testing.T) {
 	dir := t.TempDir()
 	userlist := filepath.Join(dir, "userlist.txt")

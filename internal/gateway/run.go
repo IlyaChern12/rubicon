@@ -59,6 +59,7 @@ func (g *Gateway) Run(ctx context.Context, ops net.Listener) error {
 
 	go g.watcher.Run(bg)
 	go g.cache.Run(bg, time.Second)
+	go g.releases.Run(bg, g.rdb)
 	go g.refreshLoop(bg)
 
 	if err := g.waitReady(ctx); err != nil {
