@@ -32,6 +32,8 @@ func (o *globalOptions) printer(w io.Writer) printer {
 func subcommands() []func(*globalOptions) *cobra.Command {
 	return []func(*globalOptions) *cobra.Command{
 		newVersionCmd,
+		newRecoverCmd,
+		newAuditCmd,
 	}
 }
 
