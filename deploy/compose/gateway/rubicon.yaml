@@ -1,0 +1,67 @@
+# Gateway configuration on the compose stand, derived from
+# configs/rubicon.example.yaml. Per-instance values (gateway_id, passwords,
+# client identity for the pool) come from RUBICON_* variables in compose.yaml.
+
+gateway_id: gateway-1
+
+listeners:
+  redis:
+    addr: ":6380"
+    proxy_protocol: false
+  postgres:
+    addr: ":6433"
+    proxy_protocol: false
+  ops:
+    addr: ":9090"
+
+upstream:
+  redis:
+    mode: sentinel            # direct | sentinel
+    addrs:
+      - sentinel-1:26379
+      - sentinel-2:26379
+      - sentinel-3:26379
+    master_name: mymaster
+    username: rubicon_gateway
+    # password: RUBICON_UPSTREAM_REDIS_PASSWORD
+    dial_timeout: 2s
+    # The master is verified on every new connection; polling only catches
+    # failovers on connections that stay open.
+    generation_poll_interval: 1s
+  postgres:
+    addr: pgbouncer:6432
+    database: demo
+    service_user: rubicon_gateway
+    # service_password: RUBICON_UPSTREAM_POSTGRES_SERVICE_PASSWORD
+    dial_timeout: 2s
+    tls_mode: disable         # disable | require | verify-ca | verify-full
+
+client_identity:
+  mode: sidecar               # sidecar | proxy-protocol
+  # client_id: RUBICON_CLIENT_ID, the pod name in sidecar mode
+  trusted_proxies: []
+
+defaults:
+  mode: observe               # observe | protect
+  lock_strategy: row          # row | advisory
+  ttl:
+    epsilon: 0.001
+    min_ttl: 1s
+    max_ttl: 1m
+
+limits:
+  max_connections: 1024
+  max_message_bytes: 16777216
+  max_pipeline: 1024
+  handshake_timeout: 5s
+  idle_timeout: 5m
+  upstream_timeout: 5s
+  shutdown_timeout: 30s
+  precommit_deadline: 50ms
+
+telemetry:
+  log_level: info
+  log_format: json            # json | text
+  otlp_endpoint: ""
+  service_name: rubicon
+  trace_sample_ratio: 1.0

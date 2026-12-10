@@ -102,3 +102,6 @@ sbom: ## Generate a CycloneDX SBOM of the Go module
 clean: ## Remove build and coverage artifacts
 	rm -f coverage.out coverage.txt sbom.cdx.json
 	rm -rf bin
+
+# Demo targets beyond demo-violation (manual fencing, Redisson, demo module).
+include demo/demo.mk
