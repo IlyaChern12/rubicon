@@ -16,6 +16,8 @@ COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY cmd ./cmd
 COPY internal ./internal
+# Migrations and trigger templates are embedded through internal/fenceschema.
+COPY sql ./sql
 # .git is not in the build context, so the version comes from a build argument.
 # Declared after go mod download to keep that layer cached across versions.
 ARG VERSION=dev
