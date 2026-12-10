@@ -1,0 +1,491 @@
+# Rubicon demo stand.
+#
+# Infrastructure services have no profile and start with any profile:
+# Redis master and replica with three Sentinels, PostgreSQL primary and
+# streaming replica, PgBouncer, MinIO, Toxiproxy.
+#
+# Profiles:
+#   base           demo services talking to Redis and PostgreSQL directly
+#                  (through Toxiproxy), without the gateway: the baseline
+#   gateway        gateway instances and the fence schema migrations
+#   pool           HAProxy with PROXY v2 in front of the gateway instances
+#   tools          scenario driver and checker, for docker compose run
+#   observability  reserved for Prometheus, Grafana and Tempo
+#   chaos          reserved for fault-injection helpers (bench/chaos)
+#
+# Image digests are pinned. DOCKER_HUB_REGISTRY (default docker.io) can point
+# at a pull-through mirror such as mirror.gcr.io; the digests stay the same.
+# Passwords have development defaults; override them in .env (see
+# .env.example).
+
+name: rubicon
+
+x-healthcheck: &healthcheck
+  interval: 2s
+  timeout: 3s
+  retries: 30
+  start_period: 5s
+
+x-redis-env: &redis-env
+  REDIS_GATEWAY_PASSWORD: ${REDIS_GATEWAY_PASSWORD:-gateway-dev}
+  REDIS_APP_PASSWORD: ${REDIS_APP_PASSWORD:-app-dev}
+  REDIS_REPLICA_PASSWORD: ${REDIS_REPLICA_PASSWORD:-replica-dev}
+  REDIS_SENTINEL_PASSWORD: ${REDIS_SENTINEL_PASSWORD:-sentinel-dev}
+  REDIS_PROBE_PASSWORD: ${REDIS_PROBE_PASSWORD:-probe-dev}
+
+x-redis-image: &redis-image ${DOCKER_HUB_REGISTRY:-docker.io}/library/redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+x-postgres-image: &postgres-image ${DOCKER_HUB_REGISTRY:-docker.io}/library/postgres:17.12-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+x-minio-image: &minio-image ${DOCKER_HUB_REGISTRY:-docker.io}/pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
+
+x-sentinel: &sentinel
+  image: *redis-image
+  user: redis
+  entrypoint: ["sh", "/scripts/sentinel.sh"]
+  volumes:
+    - ./redis:/scripts:ro
+  healthcheck:
+    <<: *healthcheck
+    # ckquorum passes once enough Sentinels see each other to fail over.
+    test: ["CMD-SHELL", "redis-cli -p 26379 sentinel ckquorum $${SENTINEL_MASTER_NAME:-mymaster} | grep -q ^OK"]
+  depends_on:
+    redis-master:
+      condition: service_healthy
+    redis-replica:
+      condition: service_healthy
+
+x-demo-build: &demo-build
+  context: ../../demo
+  args:
+    DOCKER_HUB_REGISTRY: ${DOCKER_HUB_REGISTRY:-docker.io}
+
+x-app-common: &app-common
+  profiles: [base]
+  restart: unless-stopped
+  depends_on:
+    toxiproxy:
+      condition: service_healthy
+
+# Service code reads only these variables; a run through the gateway changes
+# REDIS_ADDR, DATABASE_URL and the credentials, nothing else (NFR-01).
+x-app-env: &app-env
+  REDIS_ADDR: toxiproxy:6379
+  REDIS_USERNAME: app
+  REDIS_PASSWORD: ${REDIS_APP_PASSWORD:-app-dev}
+  LOCK_TTL: ${DEMO_LOCK_TTL:-30s}
+  LOCK_WAIT: ${DEMO_LOCK_WAIT:-45s}
+  PAUSE_DIST: ${PAUSE_DIST:-none}
+  PAUSE_PROBABILITY: ${PAUSE_PROBABILITY:-1}
+  PAUSE_FIXED: ${PAUSE_FIXED:-0s}
+  PAUSE_MEAN: ${PAUSE_MEAN:-1s}
+  PAUSE_MEDIAN: ${PAUSE_MEDIAN:-1s}
+  PAUSE_SIGMA: ${PAUSE_SIGMA:-1}
+  PAUSE_SCALE: ${PAUSE_SCALE:-1s}
+  PAUSE_ALPHA: ${PAUSE_ALPHA:-1.5}
+  PAUSE_MAX: ${PAUSE_MAX:-5m}
+  PAUSE_SEED: ${PAUSE_SEED:-}
+
+x-inventory-env: &inventory-env
+  <<: *app-env
+  DATABASE_URL: postgres://app_inventory:${APP_INVENTORY_PASSWORD:-inventory-dev}@toxiproxy:5432/demo?sslmode=disable
+
+x-manual-env: &manual-env
+  <<: *app-env
+  DATABASE_URL: postgres://app_manual:${APP_MANUAL_PASSWORD:-manual-dev}@toxiproxy:5432/demo?sslmode=disable
+
+x-billing-env: &billing-env
+  <<: *app-env
+  DATABASE_URL: postgres://app_billing:${APP_BILLING_PASSWORD:-billing-dev}@toxiproxy:5432/demo?sslmode=disable
+  REDISSON_WATCHDOG: ${REDISSON_WATCHDOG:-false}
+
+x-tools-env: &tools-env
+  DATABASE_URL: postgres://demo_admin:${DEMO_ADMIN_PASSWORD:-admin-dev}@postgres-primary:5432/demo?sslmode=disable
+
+x-gateway: &gateway
+  profiles: [gateway, pool]
+  image: rubicon:${RUBICON_IMAGE_TAG:-dev}
+  build:
+    context: ../..
+    dockerfile: deploy/docker/Dockerfile
+    target: rubicon
+  restart: unless-stopped
+  volumes:
+    - ./gateway/rubicon.yaml:/etc/rubicon/rubicon.yaml:ro
+  environment: &gateway-env
+    RUBICON_UPSTREAM_REDIS_MODE: sentinel
+    RUBICON_UPSTREAM_REDIS_ADDRS: sentinel-1:26379,sentinel-2:26379,sentinel-3:26379
+    RUBICON_UPSTREAM_REDIS_MASTER_NAME: ${SENTINEL_MASTER_NAME:-mymaster}
+    RUBICON_UPSTREAM_REDIS_USERNAME: rubicon_gateway
+    RUBICON_UPSTREAM_REDIS_PASSWORD: ${REDIS_GATEWAY_PASSWORD:-gateway-dev}
+    RUBICON_UPSTREAM_POSTGRES_ADDR: pgbouncer:6432
+    RUBICON_UPSTREAM_POSTGRES_DATABASE: demo
+    RUBICON_UPSTREAM_POSTGRES_SERVICE_USER: rubicon_gateway
+    RUBICON_UPSTREAM_POSTGRES_SERVICE_PASSWORD: ${RUBICON_GATEWAY_PASSWORD:-rubicon-gateway-dev}
+    # Pool topology: HAProxy sends PROXY v2, the ClientID is the source
+    # address. Sidecar instances are added per service with their own
+    # RUBICON_CLIENT_ID.
+    RUBICON_CLIENT_IDENTITY_MODE: proxy-protocol
+    RUBICON_CLIENT_IDENTITY_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16,10.0.0.0/8
+    RUBICON_LISTENERS_REDIS_PROXY_PROTOCOL: "true"
+    RUBICON_LISTENERS_POSTGRES_PROXY_PROTOCOL: "true"
+  # Enabled together with the gateway build:
+  # depends_on:
+  #   sentinel-1:
+  #     condition: service_healthy
+  #   pgbouncer:
+  #     condition: service_healthy
+  #   fence-migrate:
+  #     condition: service_completed_successfully
+
+services:
+  # --- Redis -----------------------------------------------------------------
+
+  redis-master:
+    image: *redis-image
+    user: redis
+    entrypoint: ["sh", "/scripts/redis.sh"]
+    environment:
+      <<: *redis-env
+      REDIS_ANNOUNCE_HOST: redis-master
+    volumes:
+      - redis-master-data:/data
+      - ./redis:/scripts:ro
+    healthcheck: &redis-health
+      <<: *healthcheck
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning --user probe --pass \"$$REDIS_PROBE_PASSWORD\" ping | grep -q PONG"]
+
+  redis-replica:
+    image: *redis-image
+    user: redis
+    entrypoint: ["sh", "/scripts/redis.sh"]
+    environment:
+      <<: *redis-env
+      REDIS_ANNOUNCE_HOST: redis-replica
+      REDIS_REPLICA_OF: redis-master
+    volumes:
+      - redis-replica-data:/data
+      - ./redis:/scripts:ro
+    healthcheck:
+      <<: *healthcheck
+      # After a failover this node may be the master; both roles count as up.
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning --user probe --pass \"$$REDIS_PROBE_PASSWORD\" info replication | grep -Eq 'master_link_status:up|role:master'"]
+    depends_on:
+      redis-master:
+        condition: service_healthy
+
+  sentinel-1:
+    <<: *sentinel
+    environment:
+      REDIS_SENTINEL_PASSWORD: ${REDIS_SENTINEL_PASSWORD:-sentinel-dev}
+      SENTINEL_ANNOUNCE_HOST: sentinel-1
+    volumes:
+      - sentinel-1-data:/data
+      - ./redis:/scripts:ro
+
+  sentinel-2:
+    <<: *sentinel
+    environment:
+      REDIS_SENTINEL_PASSWORD: ${REDIS_SENTINEL_PASSWORD:-sentinel-dev}
+      SENTINEL_ANNOUNCE_HOST: sentinel-2
+    volumes:
+      - sentinel-2-data:/data
+      - ./redis:/scripts:ro
+
+  sentinel-3:
+    <<: *sentinel
+    environment:
+      REDIS_SENTINEL_PASSWORD: ${REDIS_SENTINEL_PASSWORD:-sentinel-dev}
+      SENTINEL_ANNOUNCE_HOST: sentinel-3
+    volumes:
+      - sentinel-3-data:/data
+      - ./redis:/scripts:ro
+
+  # --- PostgreSQL ------------------------------------------------------------
+
+  postgres-primary:
+    image: *postgres-image
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-dev}
+      POSTGRES_DB: demo
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:-replication-dev}
+      RUBICON_OWNER_PASSWORD: ${RUBICON_OWNER_PASSWORD:-rubicon-owner-dev}
+      RUBICON_GATEWAY_PASSWORD: ${RUBICON_GATEWAY_PASSWORD:-rubicon-gateway-dev}
+      RUBICON_CONTROL_PASSWORD: ${RUBICON_CONTROL_PASSWORD:-rubicon-control-dev}
+      RUBICON_EXPORTER_PASSWORD: ${RUBICON_EXPORTER_PASSWORD:-rubicon-exporter-dev}
+      RUBICON_AUDITOR_PASSWORD: ${RUBICON_AUDITOR_PASSWORD:-rubicon-auditor-dev}
+      APP_INVENTORY_PASSWORD: ${APP_INVENTORY_PASSWORD:-inventory-dev}
+      APP_BILLING_PASSWORD: ${APP_BILLING_PASSWORD:-billing-dev}
+      APP_MANUAL_PASSWORD: ${APP_MANUAL_PASSWORD:-manual-dev}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-admin-dev}
+      PGBOUNCER_AUTH_PASSWORD: ${PGBOUNCER_AUTH_PASSWORD:-pgbouncer-dev}
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - wal_keep_size=256MB
+      - -c
+      - hot_standby=on
+      - -c
+      - max_connections=200
+      - -c
+      - password_encryption=scram-sha-256
+    volumes:
+      - pg-primary-data:/var/lib/postgresql/data
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck: &pg-health
+      <<: *healthcheck
+      # TCP on purpose: during initdb the image runs a socket-only server.
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres", "-d", "demo"]
+
+  postgres-replica:
+    image: *postgres-image
+    entrypoint: ["sh", "/scripts/replica.sh"]
+    # A standby refuses to start with max_connections below the primary's.
+    command: ["-c", "max_connections=200"]
+    environment:
+      PRIMARY_HOST: postgres-primary
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:-replication-dev}
+    volumes:
+      - pg-replica-data:/var/lib/postgresql/data
+      - ./postgres:/scripts:ro
+    healthcheck:
+      <<: *pg-health
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+
+  pgbouncer:
+    image: ${DOCKER_HUB_REGISTRY:-docker.io}/edoburu/pgbouncer:v1.25.2-p0@sha256:7d7a27d9e90985cab5cf42256f5c13a3120baa4b055b69df37beb272b89b2340
+    entrypoint: ["sh", "/scripts/pgbouncer.sh"]
+    environment:
+      PGBOUNCER_AUTH_PASSWORD: ${PGBOUNCER_AUTH_PASSWORD:-pgbouncer-dev}
+    volumes:
+      - ./pgbouncer:/scripts:ro
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-p", "6432"]
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+
+  # --- MinIO -----------------------------------------------------------------
+
+  # The official minio/minio image is no longer published; pgsty/minio is a
+  # community build of the same server from upstream sources.
+  minio:
+    image: *minio-image
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-rubicon}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-rubicon-minio-dev}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
+
+  minio-init:
+    image: *minio-image
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" &&
+        mc mb --ignore-existing local/rubicon-audit &&
+        mc version enable local/rubicon-audit
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-rubicon}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-rubicon-minio-dev}
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+
+  # --- Toxiproxy -------------------------------------------------------------
+
+  # Every baseline path to Redis and PostgreSQL goes through Toxiproxy, so
+  # bench/faults can add latency, timeouts or resets at any moment.
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes:
+      - ./toxiproxy:/config:ro
+    ports:
+      - "127.0.0.1:${TOXIPROXY_API_PORT:-8474}:8474"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "/toxiproxy-cli", "list"]
+    depends_on:
+      redis-master:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  # --- Demo services (profile base) ------------------------------------------
+
+  inventory-a:
+    <<: *app-common
+    image: rubicon-demo/inventory-redsync:dev
+    build:
+      <<: *demo-build
+      target: inventory-redsync
+    environment:
+      <<: *inventory-env
+      INSTANCE_ID: inventory-a
+    ports:
+      - "127.0.0.1:${INVENTORY_A_PORT:-8081}:8080"
+
+  inventory-b:
+    <<: *app-common
+    image: rubicon-demo/inventory-redsync:dev
+    build:
+      <<: *demo-build
+      target: inventory-redsync
+    environment:
+      <<: *inventory-env
+      INSTANCE_ID: inventory-b
+    ports:
+      - "127.0.0.1:${INVENTORY_B_PORT:-8082}:8080"
+
+  manual-a:
+    <<: *app-common
+    image: rubicon-demo/manual-fencing:dev
+    build:
+      <<: *demo-build
+      target: manual-fencing
+    environment:
+      <<: *manual-env
+      INSTANCE_ID: manual-a
+    ports:
+      - "127.0.0.1:${MANUAL_A_PORT:-8083}:8080"
+
+  manual-b:
+    <<: *app-common
+    image: rubicon-demo/manual-fencing:dev
+    build:
+      <<: *demo-build
+      target: manual-fencing
+    environment:
+      <<: *manual-env
+      INSTANCE_ID: manual-b
+    ports:
+      - "127.0.0.1:${MANUAL_B_PORT:-8084}:8080"
+
+  billing-a:
+    <<: *app-common
+    image: rubicon-demo/billing-redisson:dev
+    build:
+      context: ../../demo/billing-redisson
+      args:
+        DOCKER_HUB_REGISTRY: ${DOCKER_HUB_REGISTRY:-docker.io}
+    environment:
+      <<: *billing-env
+      INSTANCE_ID: billing-a
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:${BILLING_A_PORT:-8085}:8080"
+
+  billing-b:
+    <<: *app-common
+    image: rubicon-demo/billing-redisson:dev
+    build:
+      context: ../../demo/billing-redisson
+      args:
+        DOCKER_HUB_REGISTRY: ${DOCKER_HUB_REGISTRY:-docker.io}
+    environment:
+      <<: *billing-env
+      INSTANCE_ID: billing-b
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:${BILLING_B_PORT:-8086}:8080"
+
+  # --- Tools (profile tools, docker compose run) -----------------------------
+
+  scenario:
+    profiles: [tools]
+    image: rubicon-demo/tools:dev
+    build:
+      <<: *demo-build
+      target: tools
+    entrypoint: ["scenario"]
+    environment: *tools-env
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+
+  checker:
+    profiles: [tools]
+    image: rubicon-demo/tools:dev
+    build:
+      <<: *demo-build
+      target: tools
+    entrypoint: ["checker"]
+    environment: *tools-env
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+
+  # --- Gateway (profiles gateway, pool) --------------------------------------
+
+  # Applies sql/migrations (the fence schema) as rubicon_owner before the
+  # gateway starts. Does nothing while the directory has no migrations.
+  fence-migrate:
+    profiles: [gateway, pool]
+    image: *postgres-image
+    entrypoint: ["sh", "/scripts/apply-migrations.sh"]
+    environment:
+      PGHOST: postgres-primary
+      PGDATABASE: demo
+      # The migrations create roles and switch to rubicon_owner themselves,
+      # so they run as the superuser.
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:-postgres-dev}
+    volumes:
+      - ./postgres:/scripts:ro
+      - ../../sql/migrations:/migrations:ro
+    restart: "no"
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+
+  gateway-1:
+    <<: *gateway
+    environment:
+      <<: *gateway-env
+      RUBICON_GATEWAY_ID: gateway-1
+
+  gateway-2:
+    <<: *gateway
+    environment:
+      <<: *gateway-env
+      RUBICON_GATEWAY_ID: gateway-2
+
+  haproxy:
+    profiles: [pool]
+    image: ${DOCKER_HUB_REGISTRY:-docker.io}/library/haproxy:3.2.11-alpine@sha256:17cd651239b99d2481580814103d56f55307ddc1170300702efa0c1baf106fa4
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8404/healthz"]
+    depends_on:
+      gateway-1:
+        condition: service_started
+      gateway-2:
+        condition: service_started
+
+volumes:
+  redis-master-data:
+  redis-replica-data:
+  sentinel-1-data:
+  sentinel-2-data:
+  sentinel-3-data:
+  pg-primary-data:
+  pg-replica-data:
+  minio-data:
