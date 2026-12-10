@@ -214,14 +214,36 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 		select {
 		case s.slots <- struct{}{}:
 		default:
-			s.wg.Go(func() { s.refuse(conn, "53300", "sorry, too many clients already") })
+			if !s.start(nil, func() { s.refuse(conn, "53300", "sorry, too many clients already") }) {
+				_ = conn.Close()
+			}
 			continue
 		}
-		s.wg.Go(func() {
+		sess := newSession(s, conn)
+		if !s.start(sess, func() {
 			defer func() { <-s.slots }()
-			s.serveConn(ctx, conn)
-		})
+			s.serveSession(ctx, sess)
+		}) {
+			<-s.slots
+			_ = conn.Close()
+		}
 	}
+}
+
+// start runs f in a goroutine Shutdown waits for and registers sess, which
+// may be nil. It reports false once Shutdown has begun: the lock keeps new
+// goroutines from slipping in between its list of sessions and its wait.
+func (s *Server) start(sess *session, f func()) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.draining.Load() {
+		return false
+	}
+	if sess != nil {
+		s.sessions[sess] = struct{}{}
+	}
+	s.wg.Go(f)
+	return true
 }
 
 func (s *Server) refuse(conn net.Conn, code, msg string) {
@@ -233,11 +255,7 @@ func (s *Server) refuse(conn net.Conn, code, msg string) {
 	}
 }
 
-func (s *Server) serveConn(ctx context.Context, conn net.Conn) {
-	sess := newSession(s, conn)
-	s.mu.Lock()
-	s.sessions[sess] = struct{}{}
-	s.mu.Unlock()
+func (s *Server) serveSession(ctx context.Context, sess *session) {
 	defer func() {
 		s.mu.Lock()
 		delete(s.sessions, sess)
@@ -250,8 +268,8 @@ func (s *Server) serveConn(ctx context.Context, conn net.Conn) {
 // reaches an idle point between transactions. Sessions still busy when
 // ctx ends are closed.
 func (s *Server) Shutdown(ctx context.Context) error {
-	s.draining.Store(true)
 	s.mu.Lock()
+	s.draining.Store(true)
 	for ln := range s.listeners {
 		_ = ln.Close()
 	}
