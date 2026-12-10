@@ -110,6 +110,7 @@ func (s *session) readReply() (resp.Value, error) {
 func (s *session) valueReply(ctx context.Context, e entry) error {
 	v, err := s.readReply()
 	if err != nil {
+		s.unconfirmed(e)
 		if e.kind == entInternal {
 			select {
 			case s.internal <- internalReply{err: err}:
@@ -144,7 +145,7 @@ func (s *session) valueReply(ctx context.Context, e entry) error {
 			s.setProto(resp.RESP2)
 		}
 	case entRelease:
-		s.recordRelease(ctx, e.op, v)
+		s.recordRelease(ctx, e, v)
 	case entExtend:
 		s.recordExtend(ctx, e.op, e.ttl, v)
 	case entExec:

@@ -21,6 +21,10 @@ func parseReplication(v resp.Value) (role, replid string) {
 	default:
 		return "", ""
 	}
+	return parseReplicationText(text)
+}
+
+func parseReplicationText(text []byte) (role, replid string) {
 	for line := range bytes.SplitSeq(text, []byte("\n")) {
 		line = bytes.TrimRight(line, "\r")
 		k, val, ok := bytes.Cut(line, []byte(":"))
