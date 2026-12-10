@@ -37,14 +37,22 @@ export DOCKER_HUB_REGISTRY=mirror.gcr.io
 | без профиля | инфраструктура: Redis, Sentinel, PostgreSQL, PgBouncer, MinIO, Toxiproxy; поднимается с любым профилем и с `make compose-up` |
 | `base` | демо-сервисы без шлюза: `inventory-a`, `inventory-b` (redsync), `manual-a`, `manual-b` (ручной fencing), `billing-a`, `billing-b` (Redisson) |
 | `tools` | `scenario` и `checker` для `docker compose run` |
-| `gateway` | `fence-migrate` (миграции схемы `fence` из `sql/migrations`) и экземпляры шлюза `gateway-1`, `gateway-2` с конфигурацией `gateway/rubicon.yaml` |
-| `pool` | всё из `gateway` и HAProxy с PROXY protocol v2 перед шлюзами |
+| `gateway` | `fence-migrate` (миграции схемы `fence` из `sql/migrations`), реплики пула `gateway-1`, `gateway-2` и топология sidecar: поды `pod-inventory-a/b`, `pod-billing-a/b`, в сетевом пространстве каждого – шлюз `rubicon-*` и сервис `inventory-gw-*` или `billing-gw-*` |
+| `pool` | всё из `gateway`, HAProxy с PROXY protocol v2 перед `gateway-1`, `gateway-2` и сервисы пула `inventory-pool-a/b` |
 | `observability` | зарезервирован под Prometheus, Grafana, Tempo |
 | `chaos` | зарезервирован под вспомогательные сервисы хаос-сценариев |
 
 В базовом профиле сервисы ходят в Redis и PgBouncer через Toxiproxy (`toxiproxy:6379`, `toxiproxy:5432`), поэтому сбои сети можно внести в любой момент. Код сервисов не знает ни о шлюзе, ни о Toxiproxy: все адреса задаются переменными `REDIS_ADDR` и `DATABASE_URL` (NFR-01).
 
-Экземпляры шлюза пока запускаются в топологии пула (идентификация по PROXY v2) и не ждут зависимостей: блок `depends_on` у них закомментирован и включается вместе со сборкой шлюза.
+## Шлюз
+
+Sidecar. Под – контейнер `pod-*`, который только держит сетевое пространство. Шлюз и сервис подключены к нему через `network_mode: service:pod-*` и видят друг друга на `127.0.0.1`: сервис ходит в Redis на `127.0.0.1:6380` и в PostgreSQL на `127.0.0.1:6433`, `ClientID` шлюза – `RUBICON_CLIENT_ID` (`inventory-gw-a` и т. д.). Под вынесен в отдельный контейнер, чтобы перезапуск сервиса или шлюза не рвал сетевое пространство второго. В DSN сервиса inventory второй хост – `haproxy:5432`, резервный путь через пул; у Redisson адрес один, потому что его URI принимает один хост.
+
+Пул. `gateway-1`, `gateway-2` принимают соединения только от HAProxy (PROXY v2, `trusted_proxies`) и определяют `ClientID` по адресу источника. HAProxy проверяет реплики по `/healthz`, распределяет по адресу источника (`balance source`), так что соединения одного клиента с Redis и PostgreSQL попадают на одну реплику; при отказе реплики соединения переходят на другую.
+
+Шлюз ждёт Sentinel, PgBouncer, Toxiproxy и `fence-migrate` (`depends_on`), а слушатели RESP и PostgreSQL открывает только после того, как известны поколение и защищаемые таблицы. Мастер Redis шлюз набирает через Toxiproxy (`GATEWAY_REDIS_ADDR_MAP`), чтобы `toxic.sh` и e2e-тесты могли отрезать шлюз от Redis.
+
+Учётные данные: сервис предъявляет шлюзу `APP_*_GATEWAY_PASSWORD` и `REDIS_APP_GATEWAY_PASSWORD`, которых нет ни в PostgreSQL, ни в Redis; шлюз ходит в хранилища под своими ролями (FR-13). Подробнее – `docs/operations.md`.
 
 ## Сервисы и порты
 
@@ -62,6 +70,9 @@ export DOCKER_HUB_REGISTRY=mirror.gcr.io
 | `manual-a`, `manual-b` | `:8080` | 8083, 8084 |
 | `billing-a`, `billing-b` | `:8080` | 8085, 8086 |
 | `gateway-1`, `gateway-2` | RESP `:6380`, PostgreSQL `:6433`, ops `:9090` | – |
+| `pod-inventory-a`, `pod-inventory-b` | сервис `:8080`, шлюз `:6380`, `:6433`, `:9090` | 8091, 8092 |
+| `pod-billing-a`, `pod-billing-b` | то же для Redisson | 8095, 8096 |
+| `inventory-pool-a`, `inventory-pool-b` | `:8080`, через HAProxy | 8093, 8094 |
 | `haproxy` | `:6379`, `:5432`, статус `:8404` | – |
 
 Доступ к хранилищам – через `docker compose exec`, например:
@@ -107,6 +118,8 @@ make -C demo violation RUNS=3        # три прогона подряд: viola
 make demo-manual-fencing             # violations = 0
 make demo-billing-violation          # то же для Redisson
 go test -tags integration -run TestBaselineStaleWrite ./test/e2e/
+make demo                            # тот же сценарий без шлюза и через шлюз
+make test-e2e                        # сквозные тесты шлюза
 ```
 
 Интеграционный тест поднимает стенд под отдельным именем проекта со свободными портами и коротким сроком блокировки (5 с, пауза 10 с), прогоняет три сценария и удаляет стенд вместе с томами.

@@ -7,8 +7,10 @@
 # Profiles:
 #   base           demo services talking to Redis and PostgreSQL directly
 #                  (through Toxiproxy), without the gateway: the baseline
-#   gateway        gateway instances and the fence schema migrations
-#   pool           HAProxy with PROXY v2 in front of the gateway instances
+#   gateway        fence schema migrations, the gateway pool replicas and
+#                  the demo services with a sidecar gateway each
+#   pool           HAProxy with PROXY v2 in front of the gateway replicas and
+#                  demo services that reach the storages through it
 #   tools          scenario driver and checker, for docker compose run
 #   observability  reserved for Prometheus, Grafana and Tempo
 #   chaos          reserved for fault-injection helpers (bench/chaos)
@@ -100,6 +102,32 @@ x-billing-env: &billing-env
 x-tools-env: &tools-env
   DATABASE_URL: postgres://demo_admin:${DEMO_ADMIN_PASSWORD:-admin-dev}@postgres-primary:5432/demo?sslmode=disable
 
+# What every gateway instance shares. Services authenticate to the gateway
+# with *_GATEWAY_PASSWORD; the gateway logs in to PgBouncer and Redis with
+# credentials the services never see (FR-13).
+x-gateway-env: &gateway-env
+  RUBICON_UPSTREAM_REDIS_MODE: sentinel
+  RUBICON_UPSTREAM_REDIS_ADDRS: sentinel-1:26379,sentinel-2:26379,sentinel-3:26379
+  RUBICON_UPSTREAM_REDIS_MASTER_NAME: ${SENTINEL_MASTER_NAME:-mymaster}
+  RUBICON_UPSTREAM_REDIS_USERNAME: rubicon_gateway
+  RUBICON_UPSTREAM_REDIS_PASSWORD: ${REDIS_GATEWAY_PASSWORD:-gateway-dev}
+  RUBICON_UPSTREAM_POSTGRES_ADDR: pgbouncer:6432
+  RUBICON_UPSTREAM_POSTGRES_DATABASE: demo
+  RUBICON_UPSTREAM_POSTGRES_SERVICE_USER: rubicon_gateway
+  RUBICON_UPSTREAM_POSTGRES_SERVICE_PASSWORD: ${RUBICON_GATEWAY_PASSWORD:-rubicon-gateway-dev}
+  RUBICON_REDIS_CLIENT_USERNAME: app
+  RUBICON_REDIS_CLIENT_PASSWORD: ${REDIS_APP_GATEWAY_PASSWORD:-app-gw-dev}
+  RUBICON_POSTGRES_CLIENT_PASSWORD_APP_INVENTORY: ${APP_INVENTORY_GATEWAY_PASSWORD:-inventory-gw-dev}
+  RUBICON_POSTGRES_CLIENT_PASSWORD_APP_BILLING: ${APP_BILLING_GATEWAY_PASSWORD:-billing-gw-dev}
+  RUBICON_POSTGRES_BACKEND_PASSWORD_APP_INVENTORY: ${APP_INVENTORY_PASSWORD:-inventory-dev}
+  RUBICON_POSTGRES_BACKEND_PASSWORD_APP_BILLING: ${APP_BILLING_PASSWORD:-billing-dev}
+  RUBICON_POLICY_REFRESH_INTERVAL: 2s
+  # The master Redis announces is reached through Toxiproxy, so faults on the
+  # gateway-to-Redis path can be injected without Sentinel noticing them.
+  # After a failover the new master is dialed directly.
+  RUBICON_REDIS_ADDR_MAP: ${GATEWAY_REDIS_ADDR_MAP:-redis-master:6379=toxiproxy:6379}
+  RUBICON_LIMITS_SHUTDOWN_TIMEOUT: 10s
+
 x-gateway: &gateway
   profiles: [gateway, pool]
   image: rubicon:${RUBICON_IMAGE_TAG:-dev}
@@ -110,31 +138,65 @@ x-gateway: &gateway
   restart: unless-stopped
   volumes:
     - ./gateway/rubicon.yaml:/etc/rubicon/rubicon.yaml:ro
-  environment: &gateway-env
-    RUBICON_UPSTREAM_REDIS_MODE: sentinel
-    RUBICON_UPSTREAM_REDIS_ADDRS: sentinel-1:26379,sentinel-2:26379,sentinel-3:26379
-    RUBICON_UPSTREAM_REDIS_MASTER_NAME: ${SENTINEL_MASTER_NAME:-mymaster}
-    RUBICON_UPSTREAM_REDIS_USERNAME: rubicon_gateway
-    RUBICON_UPSTREAM_REDIS_PASSWORD: ${REDIS_GATEWAY_PASSWORD:-gateway-dev}
-    RUBICON_UPSTREAM_POSTGRES_ADDR: pgbouncer:6432
-    RUBICON_UPSTREAM_POSTGRES_DATABASE: demo
-    RUBICON_UPSTREAM_POSTGRES_SERVICE_USER: rubicon_gateway
-    RUBICON_UPSTREAM_POSTGRES_SERVICE_PASSWORD: ${RUBICON_GATEWAY_PASSWORD:-rubicon-gateway-dev}
-    # Pool topology: HAProxy sends PROXY v2, the ClientID is the source
-    # address. Sidecar instances are added per service with their own
-    # RUBICON_CLIENT_ID.
-    RUBICON_CLIENT_IDENTITY_MODE: proxy-protocol
-    RUBICON_CLIENT_IDENTITY_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16,10.0.0.0/8
-    RUBICON_LISTENERS_REDIS_PROXY_PROTOCOL: "true"
-    RUBICON_LISTENERS_POSTGRES_PROXY_PROTOCOL: "true"
-  # Enabled together with the gateway build:
-  # depends_on:
-  #   sentinel-1:
-  #     condition: service_healthy
-  #   pgbouncer:
-  #     condition: service_healthy
-  #   fence-migrate:
-  #     condition: service_completed_successfully
+  depends_on: &gateway-deps
+    sentinel-1:
+      condition: service_healthy
+    sentinel-2:
+      condition: service_healthy
+    sentinel-3:
+      condition: service_healthy
+    pgbouncer:
+      condition: service_healthy
+    toxiproxy:
+      condition: service_healthy
+    fence-migrate:
+      condition: service_completed_successfully
+
+# Pool replicas: HAProxy sends PROXY v2, the ClientID is the source address.
+x-pool-gateway-env: &pool-gateway-env
+  <<: *gateway-env
+  RUBICON_CLIENT_IDENTITY_MODE: proxy-protocol
+  RUBICON_CLIENT_IDENTITY_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16,10.0.0.0/8
+  RUBICON_LISTENERS_REDIS_PROXY_PROTOCOL: "true"
+  RUBICON_LISTENERS_POSTGRES_PROXY_PROTOCOL: "true"
+
+# Holds the network namespace of a demo instance and its sidecar gateway,
+# like the pause container of a Kubernetes pod: either of the two can be
+# restarted or killed without breaking the network of the other.
+x-pod: &pod
+  profiles: [gateway]
+  image: *redis-image
+  entrypoint: ["sh", "-c", "trap 'exit 0' TERM INT; while :; do sleep 3600 & wait $$!; done"]
+  restart: unless-stopped
+
+x-sidecar: &sidecar
+  <<: *gateway
+  profiles: [gateway]
+
+# Demo services behind a gateway: the same images as in the base profile;
+# only addresses and credentials differ (NFR-01). The PostgreSQL URL lists
+# the sidecar first and the pool second, the fallback path when the sidecar
+# is gone; pgx tries the hosts in order on every new connection.
+x-app-gw-env: &app-gw-env
+  <<: *app-env
+  REDIS_ADDR: 127.0.0.1:6380
+  REDIS_PASSWORD: ${REDIS_APP_GATEWAY_PASSWORD:-app-gw-dev}
+
+x-inventory-gw-env: &inventory-gw-env
+  <<: *app-gw-env
+  DATABASE_URL: postgres://app_inventory:${APP_INVENTORY_GATEWAY_PASSWORD:-inventory-gw-dev}@127.0.0.1:6433,haproxy:5432/demo?sslmode=disable
+
+# The JDBC URL built by the Java service takes a single host.
+x-billing-gw-env: &billing-gw-env
+  <<: *app-gw-env
+  DATABASE_URL: postgres://app_billing:${APP_BILLING_GATEWAY_PASSWORD:-billing-gw-dev}@127.0.0.1:6433/demo?sslmode=disable
+  REDISSON_WATCHDOG: ${REDISSON_WATCHDOG:-false}
+
+x-inventory-pool-env: &inventory-pool-env
+  <<: *app-env
+  REDIS_ADDR: haproxy:6379
+  REDIS_PASSWORD: ${REDIS_APP_GATEWAY_PASSWORD:-app-gw-dev}
+  DATABASE_URL: postgres://app_inventory:${APP_INVENTORY_GATEWAY_PASSWORD:-inventory-gw-dev}@haproxy:5432/demo?sslmode=disable
 
 services:
   # --- Redis -----------------------------------------------------------------
@@ -457,14 +519,34 @@ services:
   gateway-1:
     <<: *gateway
     environment:
-      <<: *gateway-env
+      <<: *pool-gateway-env
       RUBICON_GATEWAY_ID: gateway-1
 
   gateway-2:
     <<: *gateway
     environment:
-      <<: *gateway-env
+      <<: *pool-gateway-env
       RUBICON_GATEWAY_ID: gateway-2
+
+  # Exports fence.outbox_event and before-images to MinIO.
+  rubicon-exporter:
+    profiles: [gateway, pool]
+    image: rubicon-exporter:${RUBICON_IMAGE_TAG:-dev}
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+      target: rubicon-exporter
+    restart: unless-stopped
+    environment:
+      RUBICON_PG_DSN: postgres://rubicon_exporter:${RUBICON_EXPORTER_PASSWORD:-rubicon-exporter-dev}@postgres-primary:5432/demo?sslmode=disable
+      RUBICON_S3_ENDPOINT: minio:9000
+      RUBICON_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-rubicon}
+      RUBICON_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-rubicon-minio-dev}
+    depends_on:
+      fence-migrate:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
 
   haproxy:
     profiles: [pool]
@@ -476,9 +558,161 @@ services:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8404/healthz"]
     depends_on:
       gateway-1:
-        condition: service_started
+        condition: service_healthy
       gateway-2:
-        condition: service_started
+        condition: service_healthy
+
+  # --- Demo services with a sidecar gateway (profile gateway) ----------------
+
+  pod-inventory-a:
+    <<: *pod
+    ports:
+      - "127.0.0.1:${INVENTORY_GW_A_PORT:-8091}:8080"
+
+  rubicon-inventory-a:
+    <<: *sidecar
+    network_mode: service:pod-inventory-a
+    environment:
+      <<: *gateway-env
+      RUBICON_GATEWAY_ID: rubicon-inventory-a
+      RUBICON_CLIENT_ID: inventory-gw-a
+
+  inventory-gw-a:
+    <<: *app-common
+    profiles: [gateway]
+    image: rubicon-demo/inventory-redsync:dev
+    build:
+      <<: *demo-build
+      target: inventory-redsync
+    network_mode: service:pod-inventory-a
+    environment:
+      <<: *inventory-gw-env
+      INSTANCE_ID: inventory-gw-a
+    depends_on:
+      rubicon-inventory-a:
+        condition: service_healthy
+
+  pod-inventory-b:
+    <<: *pod
+    ports:
+      - "127.0.0.1:${INVENTORY_GW_B_PORT:-8092}:8080"
+
+  rubicon-inventory-b:
+    <<: *sidecar
+    network_mode: service:pod-inventory-b
+    environment:
+      <<: *gateway-env
+      RUBICON_GATEWAY_ID: rubicon-inventory-b
+      RUBICON_CLIENT_ID: inventory-gw-b
+
+  inventory-gw-b:
+    <<: *app-common
+    profiles: [gateway]
+    image: rubicon-demo/inventory-redsync:dev
+    build:
+      <<: *demo-build
+      target: inventory-redsync
+    network_mode: service:pod-inventory-b
+    environment:
+      <<: *inventory-gw-env
+      INSTANCE_ID: inventory-gw-b
+    depends_on:
+      rubicon-inventory-b:
+        condition: service_healthy
+
+  pod-billing-a:
+    <<: *pod
+    ports:
+      - "127.0.0.1:${BILLING_GW_A_PORT:-8095}:8080"
+
+  rubicon-billing-a:
+    <<: *sidecar
+    network_mode: service:pod-billing-a
+    environment:
+      <<: *gateway-env
+      RUBICON_GATEWAY_ID: rubicon-billing-a
+      RUBICON_CLIENT_ID: billing-gw-a
+
+  billing-gw-a:
+    <<: *app-common
+    profiles: [gateway]
+    image: rubicon-demo/billing-redisson:dev
+    build:
+      context: ../../demo/billing-redisson
+      args:
+        DOCKER_HUB_REGISTRY: ${DOCKER_HUB_REGISTRY:-docker.io}
+    network_mode: service:pod-billing-a
+    environment:
+      <<: *billing-gw-env
+      INSTANCE_ID: billing-gw-a
+    mem_limit: 512m
+    depends_on:
+      rubicon-billing-a:
+        condition: service_healthy
+
+  pod-billing-b:
+    <<: *pod
+    ports:
+      - "127.0.0.1:${BILLING_GW_B_PORT:-8096}:8080"
+
+  rubicon-billing-b:
+    <<: *sidecar
+    network_mode: service:pod-billing-b
+    environment:
+      <<: *gateway-env
+      RUBICON_GATEWAY_ID: rubicon-billing-b
+      RUBICON_CLIENT_ID: billing-gw-b
+
+  billing-gw-b:
+    <<: *app-common
+    profiles: [gateway]
+    image: rubicon-demo/billing-redisson:dev
+    build:
+      context: ../../demo/billing-redisson
+      args:
+        DOCKER_HUB_REGISTRY: ${DOCKER_HUB_REGISTRY:-docker.io}
+    network_mode: service:pod-billing-b
+    environment:
+      <<: *billing-gw-env
+      INSTANCE_ID: billing-gw-b
+    mem_limit: 512m
+    depends_on:
+      rubicon-billing-b:
+        condition: service_healthy
+
+  # --- Demo services behind the gateway pool (profile pool) ------------------
+
+  inventory-pool-a:
+    <<: *app-common
+    profiles: [pool]
+    image: rubicon-demo/inventory-redsync:dev
+    build:
+      <<: *demo-build
+      target: inventory-redsync
+    environment:
+      <<: *inventory-pool-env
+      INSTANCE_ID: inventory-pool-a
+    ports:
+      - "127.0.0.1:${INVENTORY_POOL_A_PORT:-8093}:8080"
+    depends_on:
+      haproxy:
+        condition: service_healthy
+
+  inventory-pool-b:
+    <<: *app-common
+    profiles: [pool]
+    image: rubicon-demo/inventory-redsync:dev
+    build:
+      <<: *demo-build
+      target: inventory-redsync
+    environment:
+      <<: *inventory-pool-env
+      INSTANCE_ID: inventory-pool-b
+    ports:
+      - "127.0.0.1:${INVENTORY_POOL_B_PORT:-8094}:8080"
+    depends_on:
+      haproxy:
+        condition: service_healthy
 
 volumes:
   redis-master-data:
