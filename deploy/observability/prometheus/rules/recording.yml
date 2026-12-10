@@ -1,0 +1,56 @@
+# Recording rules behind the dashboards and alerts. Names follow
+# level:metric:operation.
+
+groups:
+  - name: rubicon-red
+    rules:
+      - record: protocol:rubicon_requests:rate1m
+        expr: sum by (protocol) (label_replace(rate(rubicon_redis_commands_total[1m]), "protocol", "redis", "", "") or label_replace(rate(rubicon_pg_txn_total[1m]), "protocol", "postgres", "", ""))
+      - record: protocol:rubicon_errors:rate1m
+        expr: >
+          sum by (protocol) (
+            label_replace(rate(rubicon_redis_commands_total{result=~"error|rejected"}[1m]), "protocol", "redis", "", "")
+            or label_replace(rate(rubicon_pg_txn_total{result=~"error|rejected"}[1m]), "protocol", "postgres", "", "")
+          )
+      - record: protocol:rubicon_proxy_added_latency_seconds:p50_5m
+        expr: histogram_quantile(0.5, sum by (le, protocol) (rate(rubicon_proxy_added_latency_seconds_bucket[5m])))
+      - record: protocol:rubicon_proxy_added_latency_seconds:p99_5m
+        expr: histogram_quantile(0.99, sum by (le, protocol) (rate(rubicon_proxy_added_latency_seconds_bucket[5m])))
+      # Share of PostgreSQL transactions answered with 40001: rejected
+      # stale writes and fail-closed refusals.
+      - record: job:rubicon_pg_txn_rejected:ratio5m
+        expr: sum by (job) (rate(rubicon_pg_txn_total{result="rejected"}[5m])) / sum by (job) (rate(rubicon_pg_txn_total[5m]))
+      - record: job:rubicon_pg_txn_error:ratio5m
+        expr: sum by (job) (rate(rubicon_pg_txn_total{result="error"}[5m])) / sum by (job) (rate(rubicon_pg_txn_total[5m]))
+
+  - name: rubicon-locks
+    rules:
+      - record: mode_reason:rubicon_fence_violations:increase5m
+        expr: sum by (mode, reason) (increase(rubicon_fence_violations_total[5m]))
+      # A failed acquire attempt is a lost conflict; redsync and Redisson
+      # retry, so one operation may count several times.
+      - record: lib:rubicon_lock_acquire_fail:ratio5m
+        expr: >
+          sum by (lib) (rate(rubicon_lock_ops_total{op="acquire",result="fail"}[5m]))
+          / sum by (lib) (rate(rubicon_lock_ops_total{op="acquire"}[5m]))
+      - record: pattern:rubicon_lock_hold_seconds:p50_15m
+        expr: histogram_quantile(0.5, sum by (le, pattern) (rate(rubicon_lock_hold_seconds_bucket[15m])))
+      - record: pattern:rubicon_lock_hold_seconds:p99_15m
+        expr: histogram_quantile(0.99, sum by (le, pattern) (rate(rubicon_lock_hold_seconds_bucket[15m])))
+      - record: pattern:rubicon_lock_hold_seconds:p999_15m
+        expr: histogram_quantile(0.999, sum by (le, pattern) (rate(rubicon_lock_hold_seconds_bucket[15m])))
+
+  - name: demo-pauses
+    rules:
+      # Premature expiries as the services see them: the lock had expired
+      # by the time of release. NFR-05 bounds this share by epsilon.
+      - record: service:demo_lock_lost:ratio15m
+        expr: >
+          sum by (service) (rate(demo_lock_lost_total[15m]))
+          / sum by (service) (rate(demo_operations_total{result=~"ok|write_rejected|stale_token"}[15m]))
+      - record: service:demo_lock_conflicts:rate5m
+        expr: sum by (service) (rate(demo_operations_total{result="lock_timeout"}[5m]))
+      - record: service:go_gc_pause_seconds:p99_5m
+        expr: histogram_quantile(0.99, sum by (le, service) (rate(go_sched_pauses_total_gc_seconds_bucket{job="demo"}[5m])))
+      - record: service:demo_jvm_gc_pause_seconds:p99_5m
+        expr: histogram_quantile(0.99, sum by (le, service) (rate(demo_jvm_gc_pause_seconds_bucket{service="billing-redisson"}[5m])))

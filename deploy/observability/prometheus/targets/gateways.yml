@@ -1,0 +1,17 @@
+# Ops listeners (/metrics) of the gateway instances.
+- labels:
+    topology: pool
+  targets:
+    - gateway-1:9090
+    - gateway-2:9090
+# Sidecar gateways share the network namespace of their pod container
+# (network_mode: service:pod-<app>), so their ops port is reached through
+# the pod's name. Targets of services started without a sidecar stay down
+# and never fire RubiconGatewayDown (it needs the target to have been up).
+- labels:
+    topology: sidecar
+  targets:
+    - pod-inventory-a:9090
+    - pod-inventory-b:9090
+    - pod-billing-a:9090
+    - pod-billing-b:9090

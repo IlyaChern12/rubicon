@@ -1,0 +1,193 @@
+# Observability of the Rubicon stand: Prometheus, Alertmanager, the
+# OpenTelemetry Collector, Jaeger and Grafana (profile observability), plus
+# the settings that make the gateways and demo services export telemetry.
+#
+# This file extends deploy/compose/compose.yaml and is always used together
+# with it:
+#
+#   docker compose -f deploy/compose/compose.yaml -f deploy/observability/compose.yaml \
+#     --profile base --profile observability up -d --build --wait
+#
+# or make -C deploy/observability up. Compose resolves relative paths of
+# every -f file against the first file's directory, so paths below start
+# from deploy/compose.
+#
+# Demo services keep their images: the Go services only get
+# PAUSES_METRICS_ADDR, the Redisson service runs its unchanged JVM under
+# pauses-tap with GC and safepoint logging (see README).
+
+x-pause-env: &pause-env
+  PAUSES_METRICS_ADDR: ":9101"
+
+x-billing-pauses: &billing-pauses
+  entrypoint: ["/pauses/pauses-tap", "--", "java", "org.springframework.boot.loader.launch.JarLauncher"]
+  volumes:
+    - pauses-bin:/pauses:ro
+  depends_on:
+    billing-pauses-init:
+      condition: service_completed_successfully
+
+x-billing-pause-env: &billing-pause-env
+  PAUSES_METRICS_ADDR: ":9101"
+  # The image's own options plus unified GC and safepoint logging on stdout,
+  # where pauses-tap reads it.
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError -Xlog:gc,safepoint:stdout"
+
+x-gateway-otel: &gateway-otel
+  RUBICON_TELEMETRY_OTLP_ENDPOINT: otel-collector:4317
+
+services:
+  # --- Telemetry of existing services ----------------------------------------
+
+  inventory-a:
+    environment: *pause-env
+  inventory-b:
+    environment: *pause-env
+  manual-a:
+    environment: *pause-env
+  manual-b:
+    environment: *pause-env
+
+  billing-a:
+    <<: *billing-pauses
+    environment: *billing-pause-env
+  billing-b:
+    <<: *billing-pauses
+    environment: *billing-pause-env
+
+  # Copies pauses-tap into the pauses-bin volume for the Redisson service.
+  billing-pauses-init:
+    profiles: [base, observability]
+    image: rubicon-demo/pauses-tap:dev
+    build:
+      context: ../../demo
+      dockerfile: billing-redisson/pauses.Dockerfile
+      args:
+        DOCKER_HUB_REGISTRY: ${DOCKER_HUB_REGISTRY:-docker.io}
+    user: "0"
+    volumes:
+      - pauses-bin:/pauses
+    restart: "no"
+
+  gateway-1:
+    environment: *gateway-otel
+  gateway-2:
+    environment: *gateway-otel
+  rubicon-inventory-a:
+    environment: *gateway-otel
+  rubicon-inventory-b:
+    environment: *gateway-otel
+  rubicon-billing-a:
+    environment: *gateway-otel
+  rubicon-billing-b:
+    environment: *gateway-otel
+
+  # --- Observability stack (profile observability) ---------------------------
+
+  prometheus:
+    profiles: [observability]
+    image: ${DOCKER_HUB_REGISTRY:-docker.io}/prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=3d
+      # k6 and the experiment runner push their series here.
+      - --web.enable-remote-write-receiver
+      - --web.enable-lifecycle
+    volumes:
+      - ../observability/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    healthcheck:
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+
+  alertmanager:
+    profiles: [observability]
+    image: ${DOCKER_HUB_REGISTRY:-docker.io}/prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ../observability/alertmanager:/etc/alertmanager:ro
+    ports:
+      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
+    healthcheck:
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9093/-/ready"]
+
+  otel-collector:
+    profiles: [observability]
+    image: ${DOCKER_HUB_REGISTRY:-docker.io}/otel/opentelemetry-collector-contrib:0.166.0@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ../observability/otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
+    depends_on:
+      - jaeger
+
+  jaeger:
+    profiles: [observability]
+    image: ${DOCKER_HUB_REGISTRY:-docker.io}/jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    ports:
+      - "127.0.0.1:${JAEGER_UI_PORT:-16686}:16686"
+
+  grafana:
+    profiles: [observability]
+    image: ${DOCKER_HUB_REGISTRY:-docker.io}/grafana/grafana:13.3.3@sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin-dev}
+      # The stand is local: dashboards open without a login, read-only.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: light
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/gateway.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana-dev}
+    volumes:
+      - ../observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    healthcheck:
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+    depends_on:
+      prometheus:
+        condition: service_healthy
+
+  # Read-only PostgreSQL login for the Grafana "fence" data source.
+  grafana-db-init:
+    profiles: [observability]
+    image: ${DOCKER_HUB_REGISTRY:-docker.io}/library/postgres:17.12-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    entrypoint: ["sh", "/scripts/grafana-reader.sh"]
+    environment:
+      PGHOST: postgres-primary
+      PGDATABASE: demo
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:-postgres-dev}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana-dev}
+    volumes:
+      - ../observability/postgres:/scripts:ro
+    restart: "no"
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+      fence-migrate:
+        condition: service_completed_successfully
+        required: false
+
+volumes:
+  pauses-bin:
+  prometheus-data:
+  grafana-data:

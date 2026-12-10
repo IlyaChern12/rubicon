@@ -1,0 +1,161 @@
+# Alerts of the stand (NFR-11). Each one names in its "scenario" label the
+# chaos scenario of NFR-10 that is expected to fire it; the table is in
+# deploy/observability/README.md and the rule tests in ../tests replay
+# every scenario. Alerts repeat the expressions of the recording rules
+# instead of reading them: a recorded series lags one evaluation behind.
+
+groups:
+  - name: rubicon-gateway
+    rules:
+      - alert: RubiconGatewayDown
+        # Only targets that were up within the hour: services started
+        # without a sidecar never had one and stay quiet.
+        expr: up{job="rubicon-gateway"} == 0 and max_over_time(up{job="rubicon-gateway"}[1h]) == 1
+        for: 10s
+        labels:
+          severity: critical
+          scenario: gateway-killed
+        annotations:
+          summary: "Шлюз {{ $labels.instance }} недоступен"
+          description: "Prometheus не получает /metrics шлюза {{ $labels.instance }} ({{ $labels.topology }}). Клиенты этого пода переходят на пул; восстановление должно уложиться в NFR-10."
+
+      - alert: RubiconAllGatewaysDown
+        expr: >
+          sum(up{job="rubicon-gateway",topology="pool"}) == 0
+          and sum(max_over_time(up{job="rubicon-gateway",topology="pool"}[1h])) > 0
+        for: 10s
+        labels:
+          severity: critical
+          scenario: all-gateways-down
+        annotations:
+          summary: "Все шлюзы пула недоступны"
+          description: "Защищаемые записи не проходят: у сервисов нет учётных данных для прямого подключения. Это безопасный, но полный отказ записи."
+
+      - alert: RubiconFailClosed
+        expr: max by (instance) (rubicon_fail_closed) == 1
+        for: 0s
+        labels:
+          severity: critical
+          scenario: redis-down
+        annotations:
+          summary: "Шлюз {{ $labels.instance }} отклоняет записи: Redis недоступен"
+          description: "Режим fail-closed (NFR-06): записи защищаемых таблиц получают 40001 lock_service_unavailable."
+
+      - alert: RubiconGenerationChanged
+        # max over replicas, so a restarted gateway that reads the current
+        # generation again does not count as a change.
+        expr: max(rubicon_generation) > max(rubicon_generation offset 2m) and max(rubicon_generation offset 2m) > 0
+        for: 0s
+        labels:
+          severity: warning
+          scenario: sentinel-failover
+        annotations:
+          summary: "Сменилось поколение эпох: {{ $value }}"
+          description: "Шлюз увидел новый master_replid Redis (переключение Sentinel). Захваты на старом мастере после этого отклоняются."
+
+      - alert: RubiconRejectedWritesHigh
+        expr: sum by (job) (rate(rubicon_pg_txn_total{result="rejected"}[5m])) / sum by (job) (rate(rubicon_pg_txn_total[5m])) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+          scenario: redis-down
+        annotations:
+          summary: "{{ $value | humanizePercentage }} транзакций отклонено с 40001"
+          description: "Доля отклонённых транзакций выше 5 %: массовые запоздалые записи или fail-closed."
+
+      - alert: RubiconPostgresErrors
+        expr: sum by (job) (rate(rubicon_pg_txn_total{result="error"}[5m])) / sum by (job) (rate(rubicon_pg_txn_total[5m])) > 0.05
+        for: 30s
+        labels:
+          severity: warning
+          scenario: pg-promote
+        annotations:
+          summary: "{{ $value | humanizePercentage }} транзакций через шлюз завершились ошибкой"
+          description: "Ошибки PostgreSQL или PgBouncer, например при переключении на реплику."
+
+      - alert: RubiconAddedLatencyHigh
+        expr: histogram_quantile(0.99, sum by (le, protocol) (rate(rubicon_proxy_added_latency_seconds_bucket[5m]))) > 0.005
+        for: 5m
+        labels:
+          severity: warning
+          scenario: toxic-latency
+        annotations:
+          summary: "p99 добавленной задержки {{ $labels.protocol }} – {{ $value | humanizeDuration }}"
+          description: "Выше порога NFR-03 (5 мс)."
+
+  - name: rubicon-fencing
+    rules:
+      - alert: RubiconStaleWriteRejected
+        expr: sum by (reason) (increase(rubicon_fence_violations_total{mode="protect"}[2m])) > 0
+        for: 0s
+        labels:
+          severity: warning
+          scenario: owner-paused
+        annotations:
+          summary: "Отклонена запись бывшего владельца ({{ $labels.reason }})"
+          description: "Клиент писал под блокировкой, которую уже утратил. Запись не прошла; подробности – в fence.fence_violation и журнале."
+
+      - alert: RubiconViolationObserved
+        expr: sum by (reason) (increase(rubicon_fence_violations_total{mode="observe"}[2m])) > 0
+        for: 0s
+        labels:
+          severity: warning
+          scenario: owner-paused
+        annotations:
+          summary: "Нарушение в режиме observe ({{ $labels.reason }})"
+          description: "Запись прошла, но в protect она была бы отклонена. Перед включением protect разберите fence.fence_violation."
+
+      - alert: RubiconOutboxLag
+        expr: max(rubicon_outbox_lag_seconds) > 300
+        for: 5m
+        labels:
+          severity: warning
+          scenario: s3-down
+        annotations:
+          summary: "Журнал отстаёт на {{ $value | humanizeDuration }}"
+          description: "Экспортёр не выгружает fence.outbox_event в S3: события копятся в PostgreSQL."
+
+      # Failed requests alone are retried; they matter once the lag grows.
+      - alert: RubiconOutboxS3Errors
+        expr: max(rubicon_outbox_lag_seconds) > 60 and sum(increase(rubicon_outbox_s3_errors_total[10m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+          scenario: s3-down
+        annotations:
+          summary: "Ошибки S3, журнал отстаёт на {{ $value | humanizeDuration }}"
+          description: "Запросы экспортёра к S3 завершаются ошибкой, и отставание уже больше минуты."
+
+      - alert: RubiconJournalEventsDropped
+        expr: sum by (reason) (increase(rubicon_journal_events_dropped_total[10m])) > 0
+        for: 0s
+        labels:
+          severity: warning
+          scenario: pg-promote
+        annotations:
+          summary: "Шлюз потерял события журнала ({{ $labels.reason }})"
+          description: "События не дошли до fence.outbox_event: очередь переполнена или PostgreSQL недоступен. На защиту записи это не влияет, но журнал неполон."
+
+  - name: demo-pauses
+    rules:
+      - alert: DemoLockLostBeforeRelease
+        expr: sum by (service) (increase(demo_lock_lost_total[5m])) > 0
+        for: 0s
+        labels:
+          severity: info
+          scenario: owner-paused
+        annotations:
+          summary: "{{ $labels.service }}: блокировка истекла до освобождения"
+          description: "Пауза процесса оказалась длиннее срока блокировки. Без шлюза это потенциальное нарушение целостности."
+
+      - alert: DemoPrematureExpiryAboveEpsilon
+        expr: >
+          sum by (service) (rate(demo_lock_lost_total[15m]))
+          / sum by (service) (rate(demo_operations_total{result=~"ok|write_rejected|stale_token"}[15m])) > 0.01
+        for: 15m
+        labels:
+          severity: warning
+          scenario: pause-distribution
+        annotations:
+          summary: "{{ $labels.service }}: доля преждевременных истечений {{ $value | humanizePercentage }}"
+          description: "Выше ε = 10⁻² (NFR-05): срок блокировки мал для наблюдаемого распределения пауз."
