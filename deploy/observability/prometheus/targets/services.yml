@@ -1,0 +1,9 @@
+# Control plane and journal exporter (ports from deploy/docker/Dockerfile).
+- labels:
+    component: control
+  targets:
+    - rubicon-control:9091
+- labels:
+    component: exporter
+  targets:
+    - rubicon-exporter:9092

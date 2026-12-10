@@ -1,0 +1,19 @@
+# Pause telemetry of the demo services (PAUSES_METRICS_ADDR=:9101).
+- labels:
+    lib: redsync
+    service: inventory-redsync
+  targets:
+    - inventory-a:9101
+    - inventory-b:9101
+- labels:
+    lib: manual
+    service: manual-fencing
+  targets:
+    - manual-a:9101
+    - manual-b:9101
+- labels:
+    lib: redisson
+    service: billing-redisson
+  targets:
+    - billing-a:9101
+    - billing-b:9101

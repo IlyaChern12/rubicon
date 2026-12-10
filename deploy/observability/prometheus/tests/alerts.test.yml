@@ -1,0 +1,311 @@
+# promtool test rules: every chaos scenario of NFR-10 replayed as series,
+# with the alert it must fire and the ones it must not.
+
+rule_files:
+  - ../rules/recording.yml
+  - ../rules/alerts.yml
+
+evaluation_interval: 5s
+
+tests:
+  # docker kill gateway-1: its target goes down, gateway-2 stays up.
+  - name: gateway-killed
+    interval: 5s
+    input_series:
+      - series: 'up{job="rubicon-gateway",instance="gateway-1",topology="pool"}'
+        values: '1x24 0x12'
+      - series: 'up{job="rubicon-gateway",instance="gateway-2",topology="pool"}'
+        values: '1x36'
+      # A service without a sidecar: down from the start, never alerts.
+      - series: 'up{job="rubicon-gateway",instance="manual-a",topology="sidecar"}'
+        values: '0x36'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: RubiconGatewayDown
+        exp_alerts: []
+      - eval_time: 2m30s
+        alertname: RubiconGatewayDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              scenario: gateway-killed
+              job: rubicon-gateway
+              instance: gateway-1
+              topology: pool
+            exp_annotations:
+              summary: "Шлюз gateway-1 недоступен"
+              description: "Prometheus не получает /metrics шлюза gateway-1 (pool). Клиенты этого пода переходят на пул; восстановление должно уложиться в NFR-10."
+      - eval_time: 2m30s
+        alertname: RubiconAllGatewaysDown
+        exp_alerts: []
+
+  - name: all-gateways-down
+    interval: 5s
+    input_series:
+      - series: 'up{job="rubicon-gateway",instance="gateway-1",topology="pool"}'
+        values: '1x12 0x12'
+      - series: 'up{job="rubicon-gateway",instance="gateway-2",topology="pool"}'
+        values: '1x12 0x12'
+    alert_rule_test:
+      - eval_time: 1m30s
+        alertname: RubiconAllGatewaysDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              scenario: all-gateways-down
+            exp_annotations:
+              summary: "Все шлюзы пула недоступны"
+              description: "Защищаемые записи не проходят: у сервисов нет учётных данных для прямого подключения. Это безопасный, но полный отказ записи."
+
+  # toxic.sh down redis: the gateway fails closed and rejects writes.
+  - name: redis-down
+    interval: 5s
+    input_series:
+      - series: 'rubicon_fail_closed{job="rubicon-gateway",instance="gateway-1"}'
+        values: '0x12 1x24'
+      - series: 'rubicon_pg_txn_total{job="rubicon-gateway",instance="gateway-1",result="ok"}'
+        values: '0+10x12 120x24'
+      - series: 'rubicon_pg_txn_total{job="rubicon-gateway",instance="gateway-1",result="rejected"}'
+        values: '0x12 0+10x24'
+    alert_rule_test:
+      - eval_time: 55s
+        alertname: RubiconFailClosed
+        exp_alerts: []
+      - eval_time: 1m10s
+        alertname: RubiconFailClosed
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              scenario: redis-down
+              instance: gateway-1
+            exp_annotations:
+              summary: "Шлюз gateway-1 отклоняет записи: Redis недоступен"
+              description: "Режим fail-closed (NFR-06): записи защищаемых таблиц получают 40001 lock_service_unavailable."
+      - eval_time: 3m
+        alertname: RubiconRejectedWritesHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: redis-down
+              job: rubicon-gateway
+            exp_annotations:
+              summary: "65.71% транзакций отклонено с 40001"
+              description: "Доля отклонённых транзакций выше 5 %: массовые запоздалые записи или fail-closed."
+
+  # sentinel-failover.sh: both gateways move to generation 4.
+  - name: sentinel-failover
+    interval: 15s
+    input_series:
+      - series: 'rubicon_generation{instance="gateway-1"}'
+        values: '3x12 4x12'
+      - series: 'rubicon_generation{instance="gateway-2"}'
+        values: '3x12 4x12'
+    alert_rule_test:
+      - eval_time: 2m45s
+        alertname: RubiconGenerationChanged
+        exp_alerts: []
+      - eval_time: 3m15s
+        alertname: RubiconGenerationChanged
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: sentinel-failover
+            exp_annotations:
+              summary: "Сменилось поколение эпох: 4"
+              description: "Шлюз увидел новый master_replid Redis (переключение Sentinel). Захваты на старом мастере после этого отклоняются."
+      - eval_time: 6m
+        alertname: RubiconGenerationChanged
+        exp_alerts: []
+
+  # A restarted gateway reads the same generation again: no alert.
+  - name: gateway-restart-keeps-generation
+    interval: 15s
+    input_series:
+      - series: 'rubicon_generation{instance="gateway-1"}'
+        values: '3x8 0 0 3x8'
+      - series: 'rubicon_generation{instance="gateway-2"}'
+        values: '3x18'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: RubiconGenerationChanged
+        exp_alerts: []
+
+  # pg-promote.sh: transactions fail while PgBouncer reconnects.
+  - name: pg-promote
+    interval: 5s
+    input_series:
+      - series: 'rubicon_pg_txn_total{instance="gateway-1",result="ok"}'
+        values: '0+10x12 120x24'
+      - series: 'rubicon_pg_txn_total{instance="gateway-1",result="error"}'
+        values: '0x12 0+5x24'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: RubiconPostgresErrors
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: pg-promote
+            exp_annotations:
+              summary: "31.43% транзакций через шлюз завершились ошибкой"
+              description: "Ошибки PostgreSQL или PgBouncer, например при переключении на реплику."
+
+  # pause.sh / sigstop.sh on the lock owner: its late write is rejected in
+  # protect, recorded in observe, and the service sees its lock lost.
+  - name: owner-paused
+    interval: 5s
+    input_series:
+      - series: 'rubicon_fence_violations_total{instance="gateway-1",mode="protect",reason="stale_epoch"}'
+        values: '0x12 1x12'
+      - series: 'rubicon_fence_violations_total{instance="gateway-2",mode="observe",reason="foreign_owner"}'
+        values: '0x12 1x12'
+      - series: 'demo_lock_lost_total{service="inventory-redsync",instance="inventory-a"}'
+        values: '0x12 1x12'
+    alert_rule_test:
+      - eval_time: 1m10s
+        alertname: RubiconStaleWriteRejected
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: owner-paused
+              reason: stale_epoch
+            exp_annotations:
+              summary: "Отклонена запись бывшего владельца (stale_epoch)"
+              description: "Клиент писал под блокировкой, которую уже утратил. Запись не прошла; подробности – в fence.fence_violation и журнале."
+      - eval_time: 1m10s
+        alertname: RubiconViolationObserved
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: owner-paused
+              reason: foreign_owner
+            exp_annotations:
+              summary: "Нарушение в режиме observe (foreign_owner)"
+              description: "Запись прошла, но в protect она была бы отклонена. Перед включением protect разберите fence.fence_violation."
+      - eval_time: 1m10s
+        alertname: DemoLockLostBeforeRelease
+        exp_alerts:
+          - exp_labels:
+              severity: info
+              scenario: owner-paused
+              service: inventory-redsync
+            exp_annotations:
+              summary: "inventory-redsync: блокировка истекла до освобождения"
+              description: "Пауза процесса оказалась длиннее срока блокировки. Без шлюза это потенциальное нарушение целостности."
+
+  # The exporter cannot reach MinIO: the oldest event keeps ageing.
+  - name: s3-down
+    interval: 15s
+    input_series:
+      - series: 'rubicon_outbox_lag_seconds{instance="rubicon-exporter"}'
+        values: '1x4 15+15x43'
+      - series: 'rubicon_outbox_s3_errors_total{instance="rubicon-exporter",op="put"}'
+        values: '0x4 1+1x43'
+      - series: 'rubicon_outbox_s3_errors_total{instance="rubicon-exporter",op="get"}'
+        values: '0x48'
+    alert_rule_test:
+      - eval_time: 1m30s
+        alertname: RubiconOutboxS3Errors
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: RubiconOutboxS3Errors
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: s3-down
+            exp_annotations:
+              summary: "Ошибки S3, журнал отстаёт на 3m 0s"
+              description: "Запросы экспортёра к S3 завершаются ошибкой, и отставание уже больше минуты."
+      - eval_time: 11m
+        alertname: RubiconOutboxLag
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: RubiconOutboxLag
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: s3-down
+            exp_annotations:
+              summary: "Журнал отстаёт на 11m 0s"
+              description: "Экспортёр не выгружает fence.outbox_event в S3: события копятся в PostgreSQL."
+
+  # The lag grows without S3 errors (a stopped exporter): only the lag
+  # alert applies.
+  - name: exporter-slow
+    interval: 15s
+    input_series:
+      - series: 'rubicon_outbox_lag_seconds{instance="rubicon-exporter"}'
+        values: '120x20'
+      - series: 'rubicon_outbox_s3_errors_total{instance="rubicon-exporter",op="put"}'
+        values: '7x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: RubiconOutboxS3Errors
+        exp_alerts: []
+
+  # PostgreSQL is away during promotion: the gateway sink gives up.
+  - name: journal-dropped
+    interval: 15s
+    input_series:
+      - series: 'rubicon_journal_events_dropped_total{instance="gateway-1",reason="write_failed"}'
+        values: '0x4 5x56'
+      - series: 'rubicon_journal_events_dropped_total{instance="gateway-1",reason="queue_full"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: RubiconJournalEventsDropped
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: RubiconJournalEventsDropped
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: pg-promote
+              reason: write_failed
+            exp_annotations:
+              summary: "Шлюз потерял события журнала (write_failed)"
+              description: "События не дошли до fence.outbox_event: очередь переполнена или PostgreSQL недоступен. На защиту записи это не влияет, но журнал неполон."
+      - eval_time: 15m
+        alertname: RubiconJournalEventsDropped
+        exp_alerts: []
+
+  # toxic.sh latency: p99 of added latency above the NFR-03 threshold.
+  - name: toxic-latency
+    interval: 15s
+    input_series:
+      - series: 'rubicon_proxy_added_latency_seconds_bucket{instance="gateway-1",protocol="redis",le="0.005"}'
+        values: '0+10x40'
+      - series: 'rubicon_proxy_added_latency_seconds_bucket{instance="gateway-1",protocol="redis",le="0.01"}'
+        values: '0+20x40'
+      - series: 'rubicon_proxy_added_latency_seconds_bucket{instance="gateway-1",protocol="redis",le="+Inf"}'
+        values: '0+20x40'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: RubiconAddedLatencyHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: toxic-latency
+              protocol: redis
+            exp_annotations:
+              summary: "p99 добавленной задержки redis – 9.9ms"
+              description: "Выше порога NFR-03 (5 мс)."
+
+  # Sampled pauses with a heavy tail: 2 % of operations outlive the lease.
+  - name: pause-distribution
+    interval: 1m
+    input_series:
+      - series: 'demo_lock_lost_total{service="billing-redisson",instance="billing-a"}'
+        values: '0+2x40'
+      - series: 'demo_operations_total{service="billing-redisson",instance="billing-a",result="ok"}'
+        values: '0+100x40'
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: DemoPrematureExpiryAboveEpsilon
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scenario: pause-distribution
+              service: billing-redisson
+            exp_annotations:
+              summary: "billing-redisson: доля преждевременных истечений 2%"
+              description: "Выше ε = 10⁻² (NFR-05): срок блокировки мал для наблюдаемого распределения пауз."

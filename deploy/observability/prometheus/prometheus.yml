@@ -1,0 +1,55 @@
+# Prometheus of the stand. Targets live in targets/*.yml so that new
+# components (sidecar gateways, control plane) are added without touching
+# the jobs; a target that does not resolve just shows up as down.
+
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+  external_labels:
+    stand: rubicon
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: [alertmanager:9093]
+
+scrape_configs:
+  - job_name: rubicon-gateway
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/gateways.yml]
+        refresh_interval: 30s
+    relabel_configs:
+      # host:9090 -> instance=host, so panels show gateway-1, not an address.
+      - source_labels: [__address__]
+        regex: '([^:]+):\d+'
+        target_label: instance
+
+  - job_name: rubicon-services
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/services.yml]
+        refresh_interval: 30s
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '([^:]+):\d+'
+        target_label: instance
+
+  - job_name: demo
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/demo.yml]
+        refresh_interval: 30s
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '([^:]+):\d+'
+        target_label: instance
+
+  - job_name: observability
+    static_configs:
+      - targets: [localhost:9090]
+        labels: {component: prometheus}
+      - targets: [alertmanager:9093]
+        labels: {component: alertmanager}
+      - targets: [otel-collector:8888]
+        labels: {component: otel-collector}

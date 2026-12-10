@@ -1,0 +1,25 @@
+# Alertmanager of the stand. Alerts are grouped by scenario and shown in the
+# UI (127.0.0.1:9093) and on the Grafana overview; the receiver deliberately sends
+# nothing anywhere. A real deployment replaces it with a pager or chat.
+
+route:
+  receiver: stand
+  group_by: [alertname, scenario]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+  routes:
+    - matchers: ['severity="info"']
+      receiver: stand
+      repeat_interval: 6h
+
+inhibit_rules:
+  # When every pool gateway is down, the per-instance alerts add nothing.
+  - source_matchers: ['alertname="RubiconAllGatewaysDown"']
+    target_matchers: ['alertname="RubiconGatewayDown"', 'topology="pool"']
+  # Fail-closed explains the share of rejected transactions.
+  - source_matchers: ['alertname="RubiconFailClosed"']
+    target_matchers: ['alertname="RubiconRejectedWritesHigh"']
+
+receivers:
+  - name: stand
