@@ -1,0 +1,1 @@
+{"Type":"Query","String":"SELECT fence.enter('pod-a','{\"lock:account:1\":\"1:2\"}'::jsonb,'<via>');SELECT 1"}

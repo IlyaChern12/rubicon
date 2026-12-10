@@ -1,0 +1,4 @@
+{"Type":"Query","String":"BEGIN"}
+{"Type":"Query","String":"SELECT fence.enter('pod-a','{\"lock:account:1\":\"1:2\"}'::jsonb,'<via>');UPDATE accounts SET balance = 1"}
+{"Type":"Query","String":"ROLLBACK"}
+{"Type":"Query","String":"SELECT fence.enter('pod-a','{\"lock:account:1\":\"1:2\"}'::jsonb,'<via>');SELECT 1"}

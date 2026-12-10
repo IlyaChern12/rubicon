@@ -1,0 +1,30 @@
+{"Type":"Parse","Name":"","Query":"BEGIN","ParameterOIDs":null}
+{"Type":"Bind","DestinationPortal":"","PreparedStatement":"","ParameterFormatCodes":null,"Parameters":[],"ResultFormatCodes":[]}
+{"Type":"Describe","ObjectType":"P","Name":""}
+{"Type":"Execute","Portal":"","MaxRows":0}
+{"Type":"Sync"}
+{"Type":"Parse","Name":"","Query":"DELETE FROM accounts","ParameterOIDs":null}
+{"Type":"Bind","DestinationPortal":"","PreparedStatement":"","ParameterFormatCodes":null,"Parameters":[],"ResultFormatCodes":[]}
+{"Type":"Describe","ObjectType":"P","Name":""}
+{"Type":"Parse","Name":"rubicon_s_N","Query":"SELECT fence.enter($1, $2::jsonb, $3)","ParameterOIDs":null}
+{"Type":"Bind","DestinationPortal":"rubicon_p_N","PreparedStatement":"rubicon_s_N","ParameterFormatCodes":null,"Parameters":[{"text":"pod-a"},{"text":"{}"},{"text":"<via>"}],"ResultFormatCodes":[]}
+{"Type":"Close","ObjectType":"S","Name":"rubicon_s_N"}
+{"Type":"Execute","Portal":"rubicon_p_N","MaxRows":0}
+{"Type":"Close","ObjectType":"P","Name":"rubicon_p_N"}
+{"Type":"Execute","Portal":"rubicon_none_N","MaxRows":0}
+{"Type":"Sync"}
+{"Type":"Parse","Name":"","Query":"ROLLBACK","ParameterOIDs":null}
+{"Type":"Bind","DestinationPortal":"","PreparedStatement":"","ParameterFormatCodes":null,"Parameters":[],"ResultFormatCodes":[]}
+{"Type":"Describe","ObjectType":"P","Name":""}
+{"Type":"Execute","Portal":"","MaxRows":0}
+{"Type":"Sync"}
+{"Type":"Parse","Name":"","Query":"UPDATE accounts SET balance = 1","ParameterOIDs":null}
+{"Type":"Bind","DestinationPortal":"","PreparedStatement":"","ParameterFormatCodes":null,"Parameters":[],"ResultFormatCodes":[]}
+{"Type":"Describe","ObjectType":"P","Name":""}
+{"Type":"Parse","Name":"rubicon_s_N","Query":"SELECT fence.enter($1, $2::jsonb, $3)","ParameterOIDs":null}
+{"Type":"Bind","DestinationPortal":"rubicon_p_N","PreparedStatement":"rubicon_s_N","ParameterFormatCodes":null,"Parameters":[{"text":"pod-a"},{"text":"{}"},{"text":"<via>"}],"ResultFormatCodes":[]}
+{"Type":"Close","ObjectType":"S","Name":"rubicon_s_N"}
+{"Type":"Execute","Portal":"rubicon_p_N","MaxRows":0}
+{"Type":"Close","ObjectType":"P","Name":"rubicon_p_N"}
+{"Type":"Execute","Portal":"rubicon_none_N","MaxRows":0}
+{"Type":"Sync"}
