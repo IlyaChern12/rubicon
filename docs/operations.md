@@ -66,6 +66,7 @@ rubicon --scram-verifier < password.txt             # строка для спи
 | `RUBICON_POLICY_REFRESH_INTERVAL` | период чтения защищаемых таблиц | `5s` |
 | `RUBICON_TTL_REFRESH_INTERVAL` | период чтения `fence.ttl_recommendation` | `30s` |
 | `RUBICON_DRAIN_DELAY` | пауза между 503 на `/readyz` и закрытием слушателей | `0s` |
+| `RUBICON_RELEASE_REPLAY_WINDOW` | сколько помнить освобождения, чтобы повторить потерянные после смены мастера (ADR 0015); `0s` выключает, на стенде `30s` | `0s` |
 | `RUBICON_REDIS_ADDR_MAP` | замена адресов мастера, которые называет Sentinel: `host:port=host:port,...` | – |
 
 `<РОЛЬ>` – имя роли прописными буквами: `APP_INVENTORY` для `app_inventory`. Роль с учётными данными клиента без пароля бэкенда – ошибка запуска.
@@ -111,7 +112,7 @@ FROM fence.fence_violation ORDER BY violation_id DESC LIMIT 20;
 |---|---|---|---|
 | Экземпляр сервиса остановился дольше срока блокировки | `protect` – запоздалая запись отклонена, `observe` – записана в журнал | не требуется | `TestE2E_TargetScenario`, `TestE2E_ObserveMode` |
 | Redis недоступен | `protect` – `lock_service_unavailable`, `observe` – запись проходит с событием `fail_closed`; чтение работает | само после возврата Redis | `TestE2E_RedisDown` |
-| Смена мастера Redis | новое поколение из PostgreSQL, эпохи старше прежних; кэш эпох очищается | само; блокировка, освобождение которой потерялось при переключении, занята до конца срока | `TestE2E_SentinelFailover` |
+| Смена мастера Redis | новое поколение из PostgreSQL, эпохи старше прежних; кэш эпох очищается | само; освобождения, потерянные при переключении, шлюз повторяет на новом мастере, если задано `RUBICON_RELEASE_REPLAY_WINDOW`, иначе такая блокировка занята до конца срока | `TestE2E_SentinelFailover`, `TestE2E_MasterKilled` |
 | Отказ реплики пула | транзакция откатывается, HAProxy переводит соединения на другую реплику | до 10 с | `TestE2E_GatewayKilled` |
 | Отказ sidecar и пула | сервис не может ни захватить блокировку, ни записать; запоздалые записи не проходят | после возврата шлюза | `TestE2E_AllGatewaysDown` |
 | Обход шлюза | пароль сервиса не подходит к хранилищу; с утёкшим паролем роли запись отклоняет триггер (`missing_via`) | – | `TestE2E_Bypass` |

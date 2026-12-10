@@ -71,6 +71,7 @@ type entry struct {
 	op     lockproto.Op
 	ttl    time.Duration
 	tx     []txAcquire
+	rel    *release // of a release, when the server keeps a ReleaseLog
 	spent  time.Duration
 }
 
@@ -185,6 +186,9 @@ func (s *session) run(ctx context.Context) {
 		s.close()
 	}
 	<-replyDone
+	for e := range s.pending {
+		s.unconfirmed(e)
+	}
 	if err != nil && !isDisconnect(err) {
 		log.Debug("session ended", slog.Any("err", err))
 	}
@@ -448,7 +452,7 @@ func (s *session) dispatch(ctx context.Context, start time.Time) error {
 			// expires from the cache.
 			return s.push(entry{kind: entForward, cmd: idx, spent: time.Since(start)})
 		}
-		return s.push(entry{kind: entRelease, cmd: idx, op: cl.Op, spent: time.Since(start)})
+		return s.push(entry{kind: entRelease, cmd: idx, op: cl.Op, rel: s.newRelease(cl.Op), spent: time.Since(start)})
 	case lockproto.Extend:
 		return s.extend(cl.Op, idx, start)
 	}

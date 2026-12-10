@@ -79,8 +79,10 @@ type Deps struct {
 	Metrics     *contracts.Metrics
 	Health      HealthState
 	Hold        HoldObserver
-	Logger      *slog.Logger
-	Now         func() time.Time
+	// Releases repeats lost releases after a failover.
+	Releases *ReleaseLog
+	Logger   *slog.Logger
+	Now      func() time.Time
 }
 
 // Server accepts client connections and proxies each one to its own

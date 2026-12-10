@@ -237,8 +237,7 @@ func TestE2E_SentinelFailover(t *testing.T) {
 		}
 		time.Sleep(5 * time.Second)
 	})
-	// NFR-10: both services work again within 30 s of the command. The key
-	// is not used by the load, see below.
+	// NFR-10: both services work again within 30 s of the command.
 	for _, pod := range []string{"pod-inventory-a", "pod-inventory-b"} {
 		_, last := compose.WaitReady(ctx, url(t, pod), compose.KindInventory, "sku-1", max(time.Second, 30*time.Second-time.Since(started)))
 		if last.Status != http.StatusOK {
@@ -249,15 +248,12 @@ func TestE2E_SentinelFailover(t *testing.T) {
 	t.Logf("services recovered %s after the failover command", time.Since(started).Round(100*time.Millisecond))
 
 	// Redis replicates asynchronously: the old master may confirm a release
-	// the new one never sees. That single key stays locked until its lease
-	// ends, and no longer. Safety is not affected.
-	for time.Since(started) < lockTTL+30*time.Second {
-		time.Sleep(time.Second)
-		e, _, err := gw.FenceEpoch(ctx, "lock:sku:sku-2")
-		if err == nil && e.Generation > genBefore {
-			t.Logf("the key under load works again %s after the failover command", time.Since(started).Round(time.Second))
-			break
-		}
+	// the new one never sees. The gateway repeats it there, so the key under
+	// load does not wait for its lease to end.
+	took := waitNewEpoch(ctx, "lock:sku:sku-2", genBefore, started)
+	t.Logf("the key under load works again %s after the failover command", took.Round(100*time.Millisecond))
+	if took > 30*time.Second {
+		t.Errorf("the key under load was stuck for %s", took)
 	}
 	time.Sleep(10 * time.Second)
 	ok, failed := l.finish()
@@ -426,6 +422,67 @@ func TestE2E_AllGatewaysDown(t *testing.T) {
 	}
 	if qty != "10" {
 		t.Fatalf("qty of sku-1 = %s, want the initial 10", qty)
+	}
+	verifyClean(t)
+}
+
+// waitNewEpoch returns how long after started the key is acquired in a
+// generation newer than gen; it gives up when any lease has surely ended.
+func waitNewEpoch(ctx context.Context, key string, gen int64, started time.Time) time.Duration {
+	for time.Since(started) < lockTTL+60*time.Second {
+		if e, _, err := gw.FenceEpoch(ctx, key); err == nil && e.Generation > gen {
+			break
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+	return time.Since(started)
+}
+
+// TestE2E_MasterKilled checks NFR-10 for a master that dies without a word:
+// the key under load is usable within 30 s.
+func TestE2E_MasterKilled(t *testing.T) {
+	protect(t, contracts.ModeProtect)
+	reset(t)
+	ctx := t.Context()
+	l := startLoad(ctx, url(t, "pod-inventory-a"), url(t, "pod-inventory-b"))
+	time.Sleep(5 * time.Second)
+	gen, err := gw.Generation(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	master, err := gw.RedisMaster(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	node := strings.Fields(master)[0]
+	t.Cleanup(func() {
+		// Later tests reach the master through Toxiproxy, so switch back
+		// as soon as the node has become a replica.
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		if err := gw.Start(ctx, node); err != nil {
+			t.Errorf("start %s: %v", node, err)
+			return
+		}
+		for ctx.Err() == nil {
+			if now, err := gw.RedisMaster(ctx); err == nil && now == master {
+				time.Sleep(5 * time.Second)
+				return
+			}
+			_, _, _ = gw.Failover(ctx, 20*time.Second)
+			time.Sleep(time.Second)
+		}
+		t.Errorf("%s did not become the master again", node)
+	})
+	killed := time.Now()
+	if err := gw.Kill(ctx, node); err != nil {
+		t.Fatal(err)
+	}
+	took := waitNewEpoch(ctx, "lock:sku:sku-2", gen, killed)
+	ok, failed := l.finish()
+	t.Logf("%s killed, the key works again after %s; reservations: %d ok, %d failed", node, took.Round(100*time.Millisecond), ok, failed)
+	if took > 30*time.Second {
+		t.Errorf("the key under load was stuck for %s", took)
 	}
 	verifyClean(t)
 }

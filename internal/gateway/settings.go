@@ -31,6 +31,7 @@ const (
 	EnvTTLRefresh          = "RUBICON_TTL_REFRESH_INTERVAL"
 	EnvDrainDelay          = "RUBICON_DRAIN_DELAY"
 	EnvRedisAddrMap        = "RUBICON_REDIS_ADDR_MAP"
+	EnvReleaseReplay       = "RUBICON_RELEASE_REPLAY_WINDOW"
 )
 
 // verifierIterations is what PostgreSQL uses for scram_iterations by default.
@@ -59,6 +60,9 @@ type Settings struct {
 	// DrainDelay keeps the process running with /readyz failing before the
 	// listeners close, so that load balancers stop sending connections.
 	DrainDelay time.Duration
+	// ReleaseReplay is how long releases are remembered to be completed on
+	// a new master after a failover; zero turns that off.
+	ReleaseReplay time.Duration
 	// RedisAddrMap rewrites Redis addresses announced by Sentinel before the
 	// gateway dials them: "redis-master:6379=toxiproxy:6379". It is meant for
 	// NAT and for fault injection on the stand.
@@ -128,6 +132,7 @@ func LoadSettings(environ []string, lookup config.LookupEnv) (Settings, error) {
 		{EnvPolicyRefresh, &s.PolicyRefresh, 100 * time.Millisecond},
 		{EnvTTLRefresh, &s.TTLRefresh, 100 * time.Millisecond},
 		{EnvDrainDelay, &s.DrainDelay, 0},
+		{EnvReleaseReplay, &s.ReleaseReplay, 0},
 	} {
 		v, ok := lookup(d.name)
 		if !ok {

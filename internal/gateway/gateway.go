@@ -61,6 +61,7 @@ type Gateway struct {
 	tracker  *generation.Tracker
 	watcher  *generation.Watcher
 	cache    *redisproxy.MemoryCache
+	releases *redisproxy.ReleaseLog // nil when turned off
 	health   *Health
 	policy   *Policy
 	ttl      *TTLCache
@@ -124,6 +125,11 @@ func New(ctx context.Context, cfg config.Config, set Settings, opts Options) (*G
 	// Locks taken on the previous master may be lost; their epochs must not
 	// reach fence.enter (sidecar) or serve as hints (pool) any longer.
 	g.tracker.OnChange(func(generation.State) { g.cache.Clear() })
+	g.releases, err = redisproxy.NewReleaseLog(set.ReleaseReplay, g.tracker, g.log, g.reg)
+	if err != nil {
+		return nil, fmt.Errorf("gateway: %w", err)
+	}
+	g.tracker.OnChange(func(generation.State) { g.releases.Notify() })
 	g.watcher = &generation.Watcher{
 		Master:   g.rdb,
 		Sentinel: g.sentinel,
@@ -171,6 +177,7 @@ func New(ctx context.Context, cfg config.Config, set Settings, opts Options) (*G
 		Metrics:     m,
 		Health:      g.health,
 		Hold:        hold,
+		Releases:    g.releases,
 		Logger:      g.log,
 	})
 	if err != nil {

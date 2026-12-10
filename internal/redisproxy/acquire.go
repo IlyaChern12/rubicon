@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/IlyaChern12/rubicon/internal/contracts"
@@ -260,9 +261,10 @@ func (s *session) extend(op lockproto.Op, idx int, start time.Time) error {
 }
 
 // recordRelease runs on the reply side after a release reply.
-func (s *session) recordRelease(ctx context.Context, op lockproto.Op, v resp.Value) {
-	srv := s.srv
+func (s *session) recordRelease(ctx context.Context, en entry, v resp.Value) {
+	srv, op := s.srv, en.op
 	if v.IsError() {
+		s.unconfirmed(en)
 		srv.metrics.lockOp(op.Lib, op.Kind, contracts.ResultError)
 		return
 	}
@@ -281,7 +283,41 @@ func (s *session) recordRelease(ctx context.Context, op lockproto.Op, v resp.Val
 			ev.Details["hold_ms"] = hold.Milliseconds()
 		}
 	}
+	if en.rel != nil {
+		en.rel.acked, en.rel.epoch = true, ev.Epoch
+		srv.deps.Releases.add(en.rel)
+	}
 	srv.emit(ctx, ev)
+}
+
+// newRelease copies what a replay needs out of the command buffer.
+func (s *session) newRelease(op lockproto.Op) *release {
+	if s.srv.deps.Releases == nil || len(op.Keys) == 0 || len(op.Tokens) == 0 {
+		return nil
+	}
+	r := &release{key: op.Keys[0], token: string(op.Tokens[0])}
+	if op.Script != lockproto.ScriptRedissonRelease {
+		return r
+	}
+	// EVAL script numkeys lock channel [latch] message lease field [publish ...]
+	args := s.cmd.Args
+	nk, err := strconv.Atoi(string(args[2]))
+	if err != nil || nk < 2 || len(args) < 3+nk+3 {
+		return nil
+	}
+	r.redisson, r.channel, r.message, r.publish = true, string(args[4]), string(args[3+nk]), "PUBLISH"
+	if argv := args[3+nk:]; len(argv) > 3 && resp.EqualFold(argv[3], "SPUBLISH") {
+		r.publish = "SPUBLISH"
+	}
+	return r
+}
+
+// unconfirmed remembers a release that was sent but got no answer, or an
+// error: the owner is done with the lock, whatever became of the command.
+func (s *session) unconfirmed(e entry) {
+	if e.kind == entRelease && e.rel != nil {
+		s.srv.deps.Releases.add(e.rel)
+	}
 }
 
 // recordExtend runs on the reply side after an extension reply.
