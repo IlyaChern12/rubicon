@@ -3,27 +3,34 @@
 package main
 
 import (
+	"bufio"
 	"context"
+	"crypto/rand"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
+	"time"
 
 	"github.com/IlyaChern12/rubicon/internal/buildinfo"
 	"github.com/IlyaChern12/rubicon/internal/config"
-	"github.com/IlyaChern12/rubicon/internal/contracts"
+	"github.com/IlyaChern12/rubicon/internal/gateway"
 	"github.com/IlyaChern12/rubicon/internal/ops"
+	"github.com/IlyaChern12/rubicon/internal/pgproxy"
+	"github.com/IlyaChern12/rubicon/internal/telemetry"
 )
 
 func main() {
-	os.Exit(run(context.Background(), os.Args[1:], os.Stdout, os.Stderr, os.LookupEnv))
+	os.Exit(run(context.Background(), os.Args[1:], os.Stdin, os.Stdout, os.Stderr, os.Environ(), os.LookupEnv))
 }
 
-func run(ctx context.Context, args []string, stdout, stderr io.Writer, lookup config.LookupEnv) int {
+func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer, environ []string, lookup config.LookupEnv) int {
 	fs := flag.NewFlagSet("rubicon", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	configPath := fs.String("config", "", "path to rubicon.yaml (default $"+config.EnvConfigPath+")")
@@ -32,6 +39,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, lookup co
 		defaultOps = v
 	}
 	opsAddr := fs.String("ops-addr", defaultOps, "ops address probed by --healthcheck")
+	scram := fs.Bool("scram-verifier", false, "read a password from stdin, print its SCRAM-SHA-256 verifier for the client userlist and exit")
 	var f ops.Flags
 	f.RegisterProbe(fs)
 	if err := fs.Parse(args); err != nil {
@@ -46,6 +54,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, lookup co
 		return 0
 	case f.Healthcheck:
 		return ops.RunProbe(ctx, *opsAddr, stderr)
+	case *scram:
+		return printVerifier(stdin, stdout, stderr)
 	}
 
 	path := *configPath
@@ -57,37 +67,84 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, lookup co
 		_, _ = fmt.Fprintln(stderr, err)
 		return 1
 	}
-	logger := ops.NewLogger(stderr, cfg.Telemetry.LogLevel, cfg.Telemetry.LogFormat == config.LogText).
+	set, err := gateway.LoadSettings(environ, lookup)
+	if err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return 1
+	}
+	logger := telemetry.NewLogger(cfg.Telemetry, stderr).
 		With(slog.String("service", "rubicon"), slog.String("gateway_id", cfg.GatewayID))
 
 	ctx, stop := signal.NotifyContext(ctx, syscall.SIGTERM, syscall.SIGINT)
 	defer stop()
 
-	reg := ops.NewRegistry()
-	if _, err := contracts.NewMetrics(reg); err != nil {
-		logger.ErrorContext(ctx, "metrics", slog.Any("error", err))
+	version := buildinfo.Read().String()
+	tracing, err := telemetry.SetupTracing(ctx, cfg.Telemetry, telemetry.Resource{Version: version, GatewayID: cfg.GatewayID})
+	if err != nil {
+		logger.ErrorContext(ctx, "set up tracing", slog.Any("error", err))
+		return 1
+	}
+	defer func() {
+		sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+		defer cancel()
+		if err := tracing.Shutdown(sctx); err != nil {
+			logger.Warn("flush traces", slog.Any("error", err))
+		}
+	}()
+	gw, err := gateway.New(ctx, cfg, set, gateway.Options{
+		Logger:   logger,
+		Registry: ops.NewRegistry(),
+		Version:  version,
+		Persist:  true,
+	})
+	if err != nil {
+		logger.ErrorContext(ctx, "build gateway", slog.Any("error", err))
+		return 1
+	}
+	var lc net.ListenConfig
+	opsLn, err := lc.Listen(ctx, "tcp", cfg.Listeners.Ops.Addr)
+	if err != nil {
+		logger.ErrorContext(ctx, "listen ops", slog.String("addr", cfg.Listeners.Ops.Addr), slog.Any("error", err))
 		return 1
 	}
 	logger.InfoContext(ctx, "starting",
-		slog.String("version", buildinfo.Read().String()),
+		slog.String("version", version),
 		slog.String("identity_mode", string(cfg.ClientIdentity.Mode)),
-		slog.String("default_mode", string(cfg.Defaults.Mode)),
+		slog.String("redis_mode", string(cfg.Upstream.Redis.Mode)),
+		slog.String("ops", opsLn.Addr().String()),
 	)
-
-	// Until the proxies exist there is nothing to wait for; the gateway will
-	// report ready only after the Redis master and its generation are known.
-	ready := &ops.Readiness{}
-	ready.Set(true)
-	err = ops.ListenAndServe(ctx, cfg.Listeners.Ops.Addr, ops.ServerOptions{
-		Logger:          logger,
-		Handler:         ops.NewHandler(reg, ready),
-		Ready:           ready,
-		ShutdownTimeout: cfg.Limits.ShutdownTimeout,
-	})
-	if err != nil {
+	if err := gw.Run(ctx, opsLn); err != nil {
 		logger.ErrorContext(ctx, "stopped with error", slog.Any("error", err))
 		return 1
 	}
 	logger.InfoContext(ctx, "stopped")
+	return 0
+}
+
+// printVerifier turns a password into the verifier format of
+// RUBICON_POSTGRES_CLIENT_USERLIST, so the file never has to hold the
+// password itself.
+func printVerifier(stdin io.Reader, stdout, stderr io.Writer) int {
+	line, err := bufio.NewReader(io.LimitReader(stdin, 4096)).ReadString('\n')
+	if err != nil && !errors.Is(err, io.EOF) {
+		_, _ = fmt.Fprintln(stderr, "read password:", err)
+		return 1
+	}
+	password := strings.TrimRight(line, "\r\n")
+	if password == "" {
+		_, _ = fmt.Fprintln(stderr, "empty password")
+		return 1
+	}
+	salt := make([]byte, 16)
+	if _, err := rand.Read(salt); err != nil {
+		_, _ = fmt.Fprintln(stderr, "salt:", err)
+		return 1
+	}
+	v, err := pgproxy.NewVerifier(password, salt, 4096)
+	if err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return 1
+	}
+	_, _ = fmt.Fprintln(stdout, v.String())
 	return 0
 }
