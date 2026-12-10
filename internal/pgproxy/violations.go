@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -117,6 +118,15 @@ func NewViolationRecorder(opts RecorderOptions) *ViolationRecorder {
 		queue:   make(chan Violation, opts.QueueSize),
 		stop:    make(chan struct{}),
 	}
+	if r.metrics != nil {
+		// A series that appears with the first violation already at 1 has
+		// no increase, and the alert on it would miss that violation.
+		for _, mode := range []contracts.Mode{contracts.ModeProtect, contracts.ModeObserve} {
+			for _, reason := range append(slices.Clone(knownReasons[:]), reasonUnknown) {
+				r.metrics.FenceViolations.WithLabelValues(string(mode), reason)
+			}
+		}
+	}
 	for range opts.Workers {
 		r.wg.Go(r.worker)
 	}
@@ -216,15 +226,20 @@ func (r *ViolationRecorder) record(v Violation) {
 	}
 }
 
+const reasonUnknown = "unknown"
+
+var knownReasons = [...]string{
+	contracts.ReasonStaleEpoch, contracts.ReasonForeignOwner, contracts.ReasonStaleGeneration,
+	contracts.ReasonMissingVia, contracts.ReasonMissingEpoch, contracts.ReasonLockServiceUnavailable,
+	reasonPrecommitLockLost,
+}
+
 // boundedReason keeps the reason label within the known set.
 func boundedReason(reason string) string {
-	switch reason {
-	case contracts.ReasonStaleEpoch, contracts.ReasonForeignOwner, contracts.ReasonStaleGeneration,
-		contracts.ReasonMissingVia, contracts.ReasonMissingEpoch, contracts.ReasonLockServiceUnavailable:
+	if slices.Contains(knownReasons[:], reason) {
 		return reason
-	default:
-		return "unknown"
 	}
+	return reasonUnknown
 }
 
 func newEventID() string {
