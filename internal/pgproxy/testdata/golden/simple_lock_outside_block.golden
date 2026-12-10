@@ -1,0 +1,3 @@
+{"Type":"Query","String":"LOCK TABLE accounts"}
+{"Type":"Query","String":"SELECT fence.enter('pod-a','{\"lock:account:1\":\"1:2\"}'::jsonb,'<via>');SET search_path = public"}
+{"Type":"Query","String":"VACUUM accounts"}

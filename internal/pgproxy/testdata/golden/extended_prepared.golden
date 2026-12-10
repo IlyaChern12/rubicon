@@ -1,0 +1,24 @@
+{"Type":"Parse","Name":"q1","Query":"SELECT 1","ParameterOIDs":null}
+{"Type":"Describe","ObjectType":"S","Name":"q1"}
+{"Type":"Sync"}
+{"Type":"Bind","DestinationPortal":"","PreparedStatement":"q1","ParameterFormatCodes":null,"Parameters":[],"ResultFormatCodes":[]}
+{"Type":"Describe","ObjectType":"P","Name":""}
+{"Type":"Parse","Name":"rubicon_s_N","Query":"SELECT fence.enter($1, $2::jsonb, $3)","ParameterOIDs":null}
+{"Type":"Bind","DestinationPortal":"rubicon_p_N","PreparedStatement":"rubicon_s_N","ParameterFormatCodes":null,"Parameters":[{"text":"pod-a"},{"text":"{\"lock:account:1\":\"1:2\"}"},{"text":"<via>"}],"ResultFormatCodes":[]}
+{"Type":"Close","ObjectType":"S","Name":"rubicon_s_N"}
+{"Type":"Execute","Portal":"rubicon_p_N","MaxRows":0}
+{"Type":"Close","ObjectType":"P","Name":"rubicon_p_N"}
+{"Type":"Execute","Portal":"","MaxRows":0}
+{"Type":"Sync"}
+{"Type":"Parse","Name":"q2","Query":"INSERT INTO notes VALUES (1)","ParameterOIDs":null}
+{"Type":"Describe","ObjectType":"S","Name":"q2"}
+{"Type":"Sync"}
+{"Type":"Bind","DestinationPortal":"","PreparedStatement":"q2","ParameterFormatCodes":null,"Parameters":[],"ResultFormatCodes":[]}
+{"Type":"Describe","ObjectType":"P","Name":""}
+{"Type":"Parse","Name":"rubicon_s_N","Query":"SELECT fence.enter($1, $2::jsonb, $3)","ParameterOIDs":null}
+{"Type":"Bind","DestinationPortal":"rubicon_p_N","PreparedStatement":"rubicon_s_N","ParameterFormatCodes":null,"Parameters":[{"text":"pod-a"},{"text":"{\"lock:account:1\":\"1:2\"}"},{"text":"<via>"}],"ResultFormatCodes":[]}
+{"Type":"Close","ObjectType":"S","Name":"rubicon_s_N"}
+{"Type":"Execute","Portal":"rubicon_p_N","MaxRows":0}
+{"Type":"Close","ObjectType":"P","Name":"rubicon_p_N"}
+{"Type":"Execute","Portal":"","MaxRows":0}
+{"Type":"Sync"}

@@ -1,0 +1,1 @@
+{"Type":"Query","String":"SELECT fence.enter('pod-a','{\"lock:account:1\":\"1:2\"}'::jsonb,'<via>');SELECT 1; BEGIN; UPDATE accounts SET b = 1; COMMIT;SELECT fence.enter('pod-a','{\"lock:account:1\":\"1:2\"}'::jsonb,'<via>'); UPDATE accounts SET b = 2"}

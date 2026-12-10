@@ -1,0 +1,2 @@
+{"Type":"Query","String":"DO $rubicon$BEGIN RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'rubicon: statement rejected by gateway'; END$rubicon$"}
+{"Type":"Query","String":"SELECT fence.enter('pod-a','{\"lock:account:1\":\"1:2\"}'::jsonb,'<via>');UPDATE notes SET x = 1"}
