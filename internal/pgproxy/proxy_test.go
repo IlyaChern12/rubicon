@@ -515,6 +515,35 @@ func TestShutdownTimeoutClosesBusySessions(t *testing.T) {
 	}
 }
 
+// TestShutdownWhileConnecting: a connection that arrives just as Shutdown
+// begins is either waited for or refused. Run with -race.
+func TestShutdownWhileConnecting(t *testing.T) {
+	for i := range 100 {
+		t.Run("", func(t *testing.T) {
+			e := startUnit(t)
+			closed := make(chan struct{})
+			go func() {
+				defer close(closed)
+				var d net.Dialer
+				conn, err := d.DialContext(context.Background(), "tcp", e.addr)
+				if err != nil {
+					return
+				}
+				time.Sleep(5 * time.Millisecond)
+				_ = conn.Close()
+			}()
+			time.Sleep(time.Duration(i) * 5 * time.Microsecond)
+			if err := e.srv.Shutdown(ctxShort(t)); err != nil {
+				t.Error(err)
+			}
+			<-closed
+			if e.srv.start(nil, func() {}) {
+				t.Error("a connection was accepted after Shutdown")
+			}
+		})
+	}
+}
+
 func TestMaxConnectionsAndIdleTimeout(t *testing.T) {
 	e := startUnit(t, func(c *Config) {
 		c.MaxConnections = 1

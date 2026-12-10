@@ -144,6 +144,11 @@ func (s *session) serve(ctx context.Context) {
 	}
 	defer s.srv.unregisterCancel(s.keyPID, s.keySec)
 	defer s.sessSpan.End()
+	if s.srv.draining.Load() {
+		// Shutdown began during the handshake and could not see the
+		// session as idle yet.
+		return
+	}
 
 	errc := make(chan error, 2)
 	go s.loop(errc, s.clientLoop)
