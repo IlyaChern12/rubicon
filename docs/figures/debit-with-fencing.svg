@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="650" viewBox="0 0 1880 650" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="20" y="20" width="1840" height="600" rx="0" fill="#fff" stroke="#1b1f24" stroke-width="1.4"/>
+<polyline points="52,20 52,620" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="36.0" y="320.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24" transform="rotate(-90 36.0 320.0)">Списание средств со счёта (TO-BE)</text>
+<polyline points="52,20 1860,20" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linejoin="round"/>
+<polyline points="84,20 84,200" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linejoin="round"/>
+<text x="60.2" y="110.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24" transform="rotate(-90 60.2 110.0)">Экземпляр</text>
+<text x="75.8" y="110.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24" transform="rotate(-90 75.8 110.0)">сервиса A</text>
+<polyline points="52,200 1860,200" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linejoin="round"/>
+<polyline points="84,200 84,440" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linejoin="round"/>
+<text x="60.2" y="320.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24" transform="rotate(-90 60.2 320.0)">Шлюз защиты</text>
+<text x="75.8" y="320.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24" transform="rotate(-90 75.8 320.0)">(без состояния)</text>
+<polyline points="52,440 1860,440" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linejoin="round"/>
+<polyline points="84,440 84,620" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linejoin="round"/>
+<text x="60.2" y="530.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24" transform="rotate(-90 60.2 530.0)">Экземпляр</text>
+<text x="75.8" y="530.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24" transform="rotate(-90 75.8 530.0)">сервиса B</text>
+<polyline points="365,301 575,368" fill="none" stroke="#5b636c" stroke-width="1.2" stroke-dasharray="2 4" stroke-linejoin="round"/>
+<polyline points="566.8,360.7 575,368 564.1,369.2" fill="none" stroke="#5b636c" stroke-width="1.3"/>
+<polyline points="920,301 655,372" fill="none" stroke="#5b636c" stroke-width="1.2" stroke-dasharray="2 4" stroke-linejoin="round"/>
+<polyline points="665.8,373.8 655,372 663.5,365.1" fill="none" stroke="#5b636c" stroke-width="1.3"/>
+<polyline points="1270,292 1305,350" fill="none" stroke="#5b636c" stroke-width="1.2" stroke-dasharray="2 4" stroke-linejoin="round"/>
+<polyline points="1303.7,339.1 1305,350 1296.0,343.8" fill="none" stroke="#5b636c" stroke-width="1.3"/>
+<polyline points="1435,301 1375,352" fill="none" stroke="#5b636c" stroke-width="1.2" stroke-dasharray="2 4" stroke-linejoin="round"/>
+<polyline points="1385.5,349.0 1375,352 1379.7,342.1" fill="none" stroke="#5b636c" stroke-width="1.3"/>
+<circle cx="110" cy="110" r="16" fill="#fff" stroke="#2e6b3f" stroke-width="1.6"/>
+<text x="110" y="136.5" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">Нужно</text>
+<text x="110" y="151.5" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">списание</text>
+<polyline points="126,110 150,110" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="140.0,105.5 150,110 140.0,114.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="150" y="79.0" width="130" height="62" rx="10" fill="#fff" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="215.0" y="94.4" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Захватить</text>
+<text x="215.0" y="110.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">блокировку</text>
+<text x="215.0" y="125.6" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">(код не изменён)</text>
+<polyline points="280,110 365,110 365,239" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="369.5,229.0 365,239 360.5,229.0" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="300" y="239.0" width="130" height="62" rx="10" fill="#eef3f9" stroke="#1f4e79" stroke-width="1.4"/>
+<text x="365.0" y="254.4" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Lua-захват:</text>
+<text x="365.0" y="270.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">эпоха 3:7, срок</text>
+<text x="365.0" y="285.6" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">по модели</text>
+<polyline points="430,270 510,270 510,141" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="505.5,151.0 510,141 514.5,151.0" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="450" y="79.0" width="120" height="62" rx="10" fill="#fff" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="510.0" y="102.2" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Прочитать баланс</text>
+<text x="510.0" y="117.8" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">(1000)</text>
+<polyline points="570,110 613,110" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="603.0,105.5 613,110 603.0,114.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<circle cx="630" cy="110" r="17" fill="#fff" stroke="#1b1f24" stroke-width="1.3"/>
+<circle cx="630" cy="110" r="13.5" fill="#fff" stroke="#1b1f24" stroke-width="1.1"/>
+<circle cx="630" cy="110" r="9" fill="#fff" stroke="#1b1f24" stroke-width="1"/>
+<polyline points="637.0,110.0 639.0,110.0" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="636.062177826491,113.5 637.7942286340599,114.5" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="633.5,116.06217782649107 634.5,117.79422863405995" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="630.0,117.0 630.0,119.0" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="626.5,116.06217782649107 625.5,117.79422863405995" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="623.937822173509,113.5 622.2057713659401,114.5" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="623.0,110.0 621.0,110.0" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="623.937822173509,106.5 622.20577136594,105.5" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="626.5,103.93782217350893 625.5,102.20577136594005" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="630.0,103.0 630.0,101.0" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="633.5,103.93782217350893 634.5,102.20577136594005" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="636.062177826491,106.5 637.7942286340599,105.5" fill="none" stroke="#1b1f24" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="630,104 630,110 634,112" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linejoin="round"/>
+<text x="630" y="70.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">Пауза процесса 60 с</text>
+<polyline points="647,110 1230,110" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1220.0,105.5 1230,110 1220.0,114.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="1230" y="79.0" width="130" height="62" rx="10" fill="#fff" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="1295.0" y="102.2" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Записать</text>
+<text x="1295.0" y="117.8" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">баланс 500</text>
+<polyline points="1360,110 1435,110 1435,239" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1439.5,229.0 1435,239 1430.5,229.0" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="1370" y="239.0" width="130" height="62" rx="10" fill="#eef3f9" stroke="#1f4e79" stroke-width="1.4"/>
+<text x="1435.0" y="254.4" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Передать эпоху 3:7,</text>
+<text x="1435.0" y="270.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">проверить</text>
+<text x="1435.0" y="285.6" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">в СУБД</text>
+<polyline points="1500,270 1556,270" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1546.0,265.5 1556,270 1546.0,274.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<polygon points="1580,246 1604,270 1580,294 1556,270" fill="#fff" stroke="#1b1f24" stroke-width="1.4"/>
+<polyline points="1572,262 1588,278" fill="none" stroke="#1b1f24" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="1572,278 1588,262" fill="none" stroke="#1b1f24" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1580" y="228.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">Эпоха актуальна?</text>
+<polyline points="1580,294 1580,372" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1584.5,362.0 1580,372 1575.5,362.0" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="1583.6" y="330.5" width="20.9" height="19.0" fill="#fff" opacity="0.92"/>
+<text x="1594" y="340.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">да</text>
+<circle cx="1580" cy="388" r="16" fill="#fff" stroke="#1b1f24" stroke-width="3.5"/>
+<text x="1612" y="380.5" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#5b636c">Запись</text>
+<text x="1612" y="395.5" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#5b636c">зафиксирована</text>
+<polyline points="1604,270 1650,270" fill="none" stroke="#a3322a" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1640.0,265.5 1650,270 1640.0,274.5" fill="#a3322a" stroke="#a3322a" stroke-width="1"/>
+<rect x="1613.3" y="248.5" width="27.3" height="19.0" fill="#fff" opacity="0.92"/>
+<text x="1627" y="258.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#a3322a">нет</text>
+<rect x="1650" y="239.0" width="140" height="62" rx="10" fill="#f7e7e5" stroke="#a3322a" stroke-width="1.4"/>
+<text x="1720.0" y="254.4" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Откатить (40001),</text>
+<text x="1720.0" y="270.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">записать нарушение</text>
+<text x="1720.0" y="285.6" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">и событие в outbox</text>
+<polyline points="1720,239 1720,141" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1715.5,151.0 1720,141 1724.5,151.0" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="1650" y="79.0" width="140" height="62" rx="10" fill="#fff" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="1720.0" y="94.4" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Обработать отказ:</text>
+<text x="1720.0" y="110.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">повторить с новым</text>
+<text x="1720.0" y="125.6" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">захватом</text>
+<polyline points="1790,110 1812,110" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1802.0,105.5 1812,110 1802.0,114.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<circle cx="1828" cy="110" r="16" fill="#fff" stroke="#1b1f24" stroke-width="3.5"/>
+<path d="M555,361 L555,413 A60.0,9 0 0 0 675,413 L675,361" fill="#fff" stroke="#1b1f24" stroke-width="1.2"/>
+<ellipse cx="615.0" cy="361" rx="60.0" ry="9" fill="#fff" stroke="#1b1f24" stroke-width="1.2"/>
+<text x="615.0" y="389.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Redis</text>
+<text x="615.0" y="407.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">блокировки, эпохи</text>
+<path d="M1285,353 L1285,407 A50.0,9 0 0 0 1385,407 L1385,353" fill="#fff" stroke="#1b1f24" stroke-width="1.2"/>
+<ellipse cx="1335.0" cy="353" rx="50.0" ry="9" fill="#fff" stroke="#1b1f24" stroke-width="1.2"/>
+<text x="1335.0" y="382.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">PostgreSQL</text>
+<text x="1335.0" y="400.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">fence_state</text>
+<polyline points="90,330 300,301" fill="none" stroke="#5b636c" stroke-width="1.1" stroke-dasharray="2 4" stroke-linejoin="round"/>
+<polyline points="100,330 90,330 90,386 100,386" fill="none" stroke="#5b636c" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="98" y="343.1" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#5b636c">Срок только увеличивается:</text>
+<text x="98" y="358.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#5b636c">клиент считает, что блокировка</text>
+<text x="98" y="372.9" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#5b636c">живёт меньше, чем на деле</text>
+<polyline points="1722,386 1604,270" fill="none" stroke="#5b636c" stroke-width="1.1" stroke-dasharray="2 4" stroke-linejoin="round"/>
+<polyline points="1732,386 1722,386 1722,432 1732,432" fill="none" stroke="#1f4e79" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1730" y="394.1" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#1f4e79">Строгий уровень:</text>
+<text x="1730" y="409.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#1f4e79">сравнение эпох</text>
+<text x="1730" y="423.9" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#1f4e79">в СУБД</text>
+<circle cx="700" cy="530" r="16" fill="#fff" stroke="#2e6b3f" stroke-width="1.6"/>
+<text x="700" y="556.5" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">Нужно</text>
+<text x="700" y="571.5" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">списание</text>
+<polyline points="716,530 740,530" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="730.0,525.5 740,530 730.0,534.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="740" y="499.0" width="130" height="62" rx="10" fill="#fff" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="805.0" y="522.2" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Захватить</text>
+<text x="805.0" y="537.8" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">блокировку</text>
+<polyline points="870,530 920,530 920,301" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="915.5,311.0 920,301 924.5,311.0" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="860" y="239.0" width="120" height="62" rx="10" fill="#eef3f9" stroke="#1f4e79" stroke-width="1.4"/>
+<text x="920.0" y="262.2" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Lua-захват:</text>
+<text x="920.0" y="277.8" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">эпоха 3:8</text>
+<polyline points="980,270 1060,270 1060,499" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1064.5,489.0 1060,499 1055.5,489.0" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="1000" y="499.0" width="120" height="62" rx="10" fill="#fff" stroke="#1b1f24" stroke-width="1.4"/>
+<text x="1060.0" y="522.2" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Прочитать и</text>
+<text x="1060.0" y="537.8" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">записать баланс</text>
+<polyline points="1120,530 1170,530 1170,301" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1165.5,311.0 1170,301 1174.5,311.0" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="1140" y="239.0" width="130" height="62" rx="10" fill="#e7f2ea" stroke="#2e6b3f" stroke-width="1.4"/>
+<text x="1205.0" y="254.4" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Проверить 3:8:</text>
+<text x="1205.0" y="270.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">принято,</text>
+<text x="1205.0" y="285.6" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">fence_state = 3:8</text>
+<polyline points="1245,301 1245,530 1360,530" fill="none" stroke="#1b1f24" stroke-width="1.4" stroke-linejoin="round"/>
+<polygon points="1350.0,525.5 1360,530 1350.0,534.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<circle cx="1376" cy="530" r="16" fill="#fff" stroke="#1b1f24" stroke-width="3.5"/>
+<text x="1376" y="558.5" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">Списание B</text>
+<text x="1376" y="573.5" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#5b636c">завершено</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo5YzcyY2YwYy1hMTQyLTQ4NjctYjRkMy04ZDhiOTkyN2E0NGIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEf/fZu3MOHsKXJNv/bxhYUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3YTcxOTQ1Zi01NWYyLTQ1ZWEtODY0ZC0wZDAyZTAzMzM5ZTNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoMnYxr6UZpphNN2WUlAJFiwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggIzY4i5rat6rYWf5eUYnAd/Y+uw2UZkE3uJyQiaDWpDukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaF8QJhX1vBf+7wnDI1bVwuAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDVqYeMs+DQ3Je4rybQdtZss1aMTMp0WehVGk2o2QGoUZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVpKZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjljNzJjZjBjLWExNDItNDg2Ny1iNGQzLThkOGI5OTI3YTQ0Yi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjNjYjNiMzQ4LTk5MmQtNGZkMS04NGJiLWUzMjdlM2JjYzc3MnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAjNjiLmtq3qthZ/l5RicB39j67DZRmQTe4nJCJoNakO6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggHP1YbkYFBWLcTuRnU1PlXYEBzAKq4/Ke86xv5pixQX2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggnDR7ZxoyQZalqWDUjN1B5NIQ5mqQ82LsPhdmy3PuwY50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQBOmfuTGnLkh9CA1kHc8mYwRrs1ZiNebJj+UlgMd3clgAu8AxBFPyCwWsMnZTKjpkLvFVgZS8Pcd9aA+jWTi5s0=</c2pa:manifest></metadata></svg>

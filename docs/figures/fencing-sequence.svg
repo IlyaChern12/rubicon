@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1530" viewBox="0 0 1440 1530" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="25" y="30" width="170" height="44" rx="4" fill="#fff" stroke="#1b1f24" stroke-width="1.3"/>
+<text x="110" y="52.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Сервис A</text>
+<polyline points="110,74 110,1510" fill="none" stroke="#c9ced4" stroke-width="1.2" stroke-dasharray="4 5" stroke-linejoin="round"/>
+<rect x="245" y="30" width="170" height="44" rx="4" fill="#fff" stroke="#1b1f24" stroke-width="1.3"/>
+<text x="330" y="52.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Сервис B</text>
+<polyline points="330,74 330,1510" fill="none" stroke="#c9ced4" stroke-width="1.2" stroke-dasharray="4 5" stroke-linejoin="round"/>
+<rect x="495" y="30" width="170" height="44" rx="4" fill="#eef3f9" stroke="#1f4e79" stroke-width="1.3"/>
+<text x="580" y="52.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Шлюз защиты</text>
+<polyline points="580,74 580,1510" fill="none" stroke="#c9ced4" stroke-width="1.2" stroke-dasharray="4 5" stroke-linejoin="round"/>
+<rect x="765" y="30" width="170" height="44" rx="4" fill="#fff" stroke="#1b1f24" stroke-width="1.3"/>
+<text x="850" y="52.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Redis</text>
+<polyline points="850,74 850,1510" fill="none" stroke="#c9ced4" stroke-width="1.2" stroke-dasharray="4 5" stroke-linejoin="round"/>
+<rect x="995" y="30" width="170" height="44" rx="4" fill="#fff" stroke="#1b1f24" stroke-width="1.3"/>
+<text x="1080" y="52.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">PostgreSQL</text>
+<polyline points="1080,74 1080,1510" fill="none" stroke="#c9ced4" stroke-width="1.2" stroke-dasharray="4 5" stroke-linejoin="round"/>
+<rect x="1235" y="30" width="170" height="44" rx="4" fill="#fff" stroke="#1b1f24" stroke-width="1.3"/>
+<text x="1320" y="52.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">Экспортёр журнала</text>
+<polyline points="1320,74 1320,1510" fill="none" stroke="#c9ced4" stroke-width="1.2" stroke-dasharray="4 5" stroke-linejoin="round"/>
+<polyline points="20,102 1420,102" fill="none" stroke="#e6e9ed" stroke-width="1" stroke-linejoin="round"/>
+<rect x="22.0" y="105.5" width="227.0" height="19.0" fill="#fff" opacity="0.92"/>
+<text x="26" y="115.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#5b636c">1. Сервис A захватывает блокировку</text>
+<polyline points="110,150 580,150" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="570.0,145.5 580,150 570.0,154.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="253.6" y="129.2" width="182.7" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="345.0" y="139.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">SET account:42 NX PX 30000</text>
+<polyline points="580,186 850,186" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="840.0,181.5 850,186 840.0,190.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="563.2" y="165.2" width="303.7" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="715.0" y="175.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">EVALSHA захват: SET NX PX 41000 + INCR эпохи</text>
+<polyline points="850,222 580,222" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="590.0,226.5 580,222 590.0,217.5" fill="none" stroke="#1b1f24" stroke-width="1.3"/>
+<rect x="620.3" y="201.2" width="189.4" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="715.0" y="211.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">OK, эпоха 3:7 (поколение 3)</text>
+<polyline points="580,252 616,252 616,270 582,270" fill="none" stroke="#1f4e79" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="592.0,274.5 582,270 592.0,265.5" fill="#1f4e79" stroke="#1f4e79" stroke-width="1"/>
+<text x="626" y="261.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#1f4e79">кэш: (A, account:42) = 3:7</text>
+<polyline points="580,306 110,306" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="120.0,310.5 110,306 120.0,301.5" fill="none" stroke="#1b1f24" stroke-width="1.3"/>
+<rect x="334.3" y="285.2" width="21.4" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="345.0" y="295.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">OK</text>
+<polygon points="25.0,335.0 185.0,335.0 195.0,345.0 195.0,365.0 25.0,365.0 25.0,335.0" fill="#f7e7e5" stroke="#a3322a" stroke-width="1.1"/>
+<polygon points="185.0,335.0 185.0,345.0 195.0,345.0" fill="none" stroke="#a3322a" stroke-width="1.1"/>
+<text x="110" y="350.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#a3322a">пауза процесса 60 с</text>
+<polygon points="725.0,335.0 965.0,335.0 975.0,345.0 975.0,365.0 725.0,365.0 725.0,335.0" fill="#fff" stroke="#5b636c" stroke-width="1.1"/>
+<polygon points="965.0,335.0 965.0,345.0 975.0,345.0" fill="none" stroke="#5b636c" stroke-width="1.1"/>
+<text x="850" y="350.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">срок истёк; счётчик эпохи сохранён</text>
+<polyline points="20,388 1420,388" fill="none" stroke="#e6e9ed" stroke-width="1" stroke-linejoin="round"/>
+<rect x="22.0" y="391.5" width="310.7" height="19.0" fill="#fff" opacity="0.92"/>
+<text x="26" y="401.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#5b636c">2. Сервис B захватывает блокировку и записывает</text>
+<polyline points="330,436 580,436" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="570.0,431.5 580,436 570.0,440.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="363.6" y="415.2" width="182.7" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="455.0" y="425.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">SET account:42 NX PX 30000</text>
+<polyline points="580,472 850,472" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="840.0,467.5 850,472 840.0,476.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="563.2" y="451.2" width="303.7" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="715.0" y="461.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">EVALSHA захват: SET NX PX 41000 + INCR эпохи</text>
+<polyline points="850,508 580,508" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="590.0,512.5 580,508 590.0,503.5" fill="none" stroke="#1b1f24" stroke-width="1.3"/>
+<rect x="667.3" y="487.2" width="95.4" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="715.0" y="497.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">OK, эпоха 3:8</text>
+<polyline points="580,538 616,538 616,556 582,556" fill="none" stroke="#1f4e79" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="592.0,560.5 582,556 592.0,551.5" fill="#1f4e79" stroke="#1f4e79" stroke-width="1"/>
+<text x="626" y="547.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#1f4e79">кэш: (B, account:42) = 3:8</text>
+<polyline points="580,592 330,592" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="340.0,596.5 330,592 340.0,587.5" fill="none" stroke="#1b1f24" stroke-width="1.3"/>
+<rect x="444.3" y="571.2" width="21.4" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="455.0" y="581.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">OK</text>
+<polyline points="330,628 580,628" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="570.0,623.5 580,628 570.0,632.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="293.1" y="607.2" width="323.8" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="455.0" y="617.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">UPDATE accounts SET balance = 500 WHERE id = 42</text>
+<polyline points="580,664 1080,664" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1070.0,659.5 1080,664 1070.0,668.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="664.7" y="643.2" width="330.6" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="830.0" y="653.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">SELECT fence.enter('account:42=3:8/B'); UPDATE …</text>
+<polyline points="1080,694 1116,694 1116,712 1082,712" fill="none" stroke="#2e6b3f" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1092.0,716.5 1082,712 1092.0,707.5" fill="#2e6b3f" stroke="#2e6b3f" stroke-width="1"/>
+<text x="1070" y="695.2" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#2e6b3f">fence.enter: 3:8 &gt; fence_state,</text>
+<text x="1070" y="710.8" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#2e6b3f">эпоха B зарегистрирована; запись принята</text>
+<polyline points="1080,750 580,750" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="590.0,754.5 580,750 590.0,745.5" fill="none" stroke="#1b1f24" stroke-width="1.3"/>
+<rect x="799.1" y="729.2" width="61.8" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="830.0" y="739.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">UPDATE 1</text>
+<polyline points="580,786 330,786" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="340.0,790.5 330,786 340.0,781.5" fill="none" stroke="#1b1f24" stroke-width="1.3"/>
+<rect x="424.1" y="765.2" width="61.8" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="455.0" y="775.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">UPDATE 1</text>
+<polyline points="20,822 1420,822" fill="none" stroke="#e6e9ed" stroke-width="1" stroke-linejoin="round"/>
+<rect x="22.0" y="825.5" width="284.9" height="19.0" fill="#fff" opacity="0.92"/>
+<text x="26" y="835.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#5b636c">3. Сервис A просыпается и пытается записать</text>
+<polyline points="110,870 580,870" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="570.0,865.5 580,870 570.0,874.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="183.1" y="849.2" width="323.8" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="345.0" y="859.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">UPDATE accounts SET balance = 500 WHERE id = 42</text>
+<polyline points="580,906 1080,906" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1070.0,901.5 1080,906 1070.0,910.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="664.7" y="885.2" width="330.6" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="830.0" y="895.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">SELECT fence.enter('account:42=3:7/A'); UPDATE …</text>
+<polyline points="1080,936 1116,936 1116,954 1082,954" fill="none" stroke="#a3322a" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1092.0,958.5 1082,954 1092.0,949.5" fill="#a3322a" stroke="#a3322a" stroke-width="1"/>
+<text x="1070" y="937.2" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#a3322a">fence.enter: 3:7 &lt; 3:8 (владелец B),</text>
+<text x="1070" y="952.8" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#a3322a">запись отклонена</text>
+<polyline points="1080,992 580,992" fill="none" stroke="#a3322a" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="590.0,996.5 580,992 590.0,987.5" fill="none" stroke="#a3322a" stroke-width="1.3"/>
+<rect x="584.1" y="971.2" width="491.8" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="830.0" y="981.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#a3322a">ERROR 40001 (ключ, эпохи 3:7 и 3:8, клиент A); транзакция A откатывается</text>
+<polyline points="580,1066 1080,1066" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1070.0,1061.5 1080,1066 1070.0,1070.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="617.7" y="1045.2" width="424.6" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="830.0" y="1055.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">BEGIN; SELECT fence.log_violation('account:42', 3:7, 3:8, 'A')</text>
+<polyline points="1080,1100 1116,1100 1116,1118 1082,1118" fill="none" stroke="#1f4e79" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1092.0,1122.5 1082,1118 1092.0,1113.5" fill="#1f4e79" stroke="#1f4e79" stroke-width="1"/>
+<text x="1070" y="1101.2" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#1f4e79">INSERT INTO fence_violation (FR-04);</text>
+<text x="1070" y="1116.8" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#1f4e79">INSERT INTO outbox_event: 'write_rejected' (FR-09)</text>
+<polyline points="580,1158 1080,1158" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1070.0,1153.5 1080,1158 1070.0,1162.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="805.8" y="1137.2" width="48.3" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="830.0" y="1147.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">COMMIT</text>
+<polyline points="1080,1194 580,1194" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="590.0,1198.5 580,1194 590.0,1189.5" fill="none" stroke="#1b1f24" stroke-width="1.3"/>
+<rect x="805.8" y="1173.2" width="48.3" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="830.0" y="1183.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">COMMIT</text>
+<rect x="550" y="1020" width="600" height="190" rx="0" fill="none" stroke="#1f4e79" stroke-width="1.2"/>
+<polygon points="550,1020 910,1020 910,1034 900,1042 550,1042" fill="#eef3f9" stroke="#1f4e79" stroke-width="1.2"/>
+<text x="558" y="1031.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#1f4e79">отдельная транзакция (служебное соединение шлюза)</text>
+<polyline points="580,1250 110,1250" fill="none" stroke="#a3322a" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="120.0,1254.5 110,1250 120.0,1245.5" fill="none" stroke="#a3322a" stroke-width="1.3"/>
+<rect x="183.1" y="1229.2" width="323.8" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="345.0" y="1239.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#a3322a">ERROR 40001 (после фиксации записи о нарушении)</text>
+<polyline points="20,1282 1420,1282" fill="none" stroke="#e6e9ed" stroke-width="1" stroke-linejoin="round"/>
+<rect x="22.0" y="1285.5" width="323.6" height="19.0" fill="#fff" opacity="0.92"/>
+<text x="26" y="1295.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#5b636c">4. Экспортёр выгружает журнал аудита (асинхронно)</text>
+<polyline points="1320,1330 1080,1330" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1090.0,1334.5 1080,1330 1090.0,1325.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="1031.4" y="1309.2" width="337.3" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="1200.0" y="1319.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">SELECT … FROM outbox_event FOR UPDATE SKIP LOCKED</text>
+<polyline points="1080,1366 1320,1366" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="1310.0,1361.5 1320,1366 1310.0,1370.5" fill="none" stroke="#1b1f24" stroke-width="1.3"/>
+<rect x="1081.8" y="1345.2" width="236.5" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="1200.0" y="1355.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">событие write_rejected, account:42</text>
+<polyline points="1320,1404 1356,1404 1356,1422 1322,1422" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1332.0,1426.5 1322,1422 1332.0,1417.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<text x="1310" y="1405.2" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#1b1f24">PUT пачки в MinIO</text>
+<text x="1310" y="1420.8" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#1b1f24">(идемпотентный ключ)</text>
+<polyline points="1320,1458 1080,1458" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linejoin="round"/>
+<polygon points="1090.0,1462.5 1080,1458 1090.0,1453.5" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<rect x="1051.5" y="1437.2" width="297.0" height="19.6" fill="#fff" opacity="0.92"/>
+<text x="1200.0" y="1447.0" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#1b1f24">UPDATE outbox_event SET exported_at = now()</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTplODNlMzc4ZC05ZTM4LTQwNmUtODY3MS02Y2U4MDBkY2MyZGYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKK5jQqGgSZuV32AK/bZwbMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmNTNiYjc0ZS1hMDk2LTQwY2MtYTU1My04YmU1YWI1NzFiNTZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoNzSjDdYPLPA7Seu82i/PuQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvMbVsOpQX53hQIJiwQeYs4iGxEOQmeEmnheympmsndGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaPV2ZyHHGff3NYKluaDd/6YAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDHGxlFepdFQ27k3OJ8keAVnpyiQ/VY5dOlM3svI5YZHZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVUiZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmU4M2UzNzhkLTllMzgtNDA2ZS04NjcxLTZjZTgwMGRjYzJkZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjNjMjRmYmY2LTUyOTUtNGY3Yy05OTAwLWEwYzEyNzlmMjI5NHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC8xtWw6lBfneFAgmLBB5iziIbEQ5CZ4SaeF7Kamayd0aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg/e0BAl7bLdv/OC5VLbncUGkIOCceERxnKHOUql9mnKOiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggZfieBNf3W/icHRMAY/yG86nCUIVYvOWt9jVqaENfxcV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQHgLK0nk/j+OsaBlNCXVWtqEnZPFLC78HXjunQWGwTu1a6YRuha3rSSAyt6Xn9T5evUUYmAIdg/GcN76iN98pmA=</c2pa:manifest></metadata></svg>
