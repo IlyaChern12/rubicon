@@ -19,7 +19,7 @@
 
   <properties>
     <java.version>21</java.version>
-    <redisson.version>4.8.0</redisson.version>
+    <redisson.version>4.9.0</redisson.version>
     <postgresql.version>42.7.15</postgresql.version>
   </properties>
 
